@@ -1,0 +1,91 @@
+# Canonical Indonesian cities and regional variants (SRS §10.4).
+# Avoid remapping an existing variant without a reason; it changes dedup hashes.
+cities:
+  Jakarta:
+    - jakarta
+    - dki jakarta
+    - jakarta selatan
+    - jakarta pusat
+    - jakarta barat
+    - jakarta timur
+    - jakarta utara
+    - south jakarta
+    - central jakarta
+    - west jakarta
+    - east jakarta
+    - north jakarta
+    - kuningan
+    - sudirman
+    - scbd
+  Bandung:
+    - bandung
+    - kota bandung
+    - kabupaten bandung
+    - bandung barat
+    - cimahi
+  Surabaya:
+    - surabaya
+    - kota surabaya
+    - sidoarjo
+  Yogyakarta:
+    - yogyakarta
+    - jogja
+    - jogjakarta
+    - sleman
+    - bantul
+    - di yogyakarta
+  Semarang:
+    - semarang
+    - kota semarang
+  Malang:
+    - malang
+    - kota malang
+  Tangerang:
+    - tangerang
+    - tangerang selatan
+    - kota tangerang
+    - bsd
+    - bsd city
+    - serpong
+    - gading serpong
+    - karawaci
+  Bekasi:
+    - bekasi
+    - kota bekasi
+    - cikarang
+  Depok:
+    - depok
+    - kota depok
+  Bogor:
+    - bogor
+    - kota bogor
+  Denpasar:
+    - denpasar
+    - bali
+    - badung
+    - canggu
+    - ubud
+    - kuta
+  Medan:
+    - medan
+    - kota medan
+  Makassar:
+    - makassar
+    - kota makassar
+  Batam:
+    - batam
+    - kota batam
+  Palembang:
+    - palembang
+    - kota palembang
+
+# Locations matching these map to location="Unknown" and hint work_mode="Remote" if unknown.
+remote_indicators:
+  - remote
+  - anywhere
+  - work from anywhere
+  - work from home
+
+# Country-level labels map to location="Unknown" (still valid Indonesia postings).
+country_indicators:
+  - indonesia

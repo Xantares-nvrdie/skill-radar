@@ -1,0 +1,35 @@
+[project]
+name = "skillradar-etl"
+version = "0.1.0"
+description = "Weekly job ingestion and skill extraction pipeline for SkillRadar"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1,<1.0",
+    "psycopg[binary]>=3.2.6,<4.0",
+    "pyyaml>=6.0.2,<7.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5,<9.0",
+    "ruff>=0.11.0,<1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/skillradar_etl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

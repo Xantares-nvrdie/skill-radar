@@ -1,0 +1,353 @@
+# Canonical hard-skill taxonomy (SRS §10.5, §11).
+# Rules enforced by `validate-taxonomy`:
+#   - Slugs match ^[a-z0-9]+(-[a-z0-9]+)*$ and are unique.
+#   - Aliases are globally unique (case-insensitive).
+#   - Ambiguous bare words ('go', 'r', 'c') are forbidden as aliases.
+#   - Aliases shorter than 3 chars must set case_sensitive: true.
+#   - `implies` references existing slugs and has no cycles.
+skills:
+  # ===== languages =====
+  - slug: python
+    name: Python
+    category: language
+    aliases:
+      - { alias: python }
+      - { alias: python3 }
+  - slug: javascript
+    name: JavaScript
+    category: language
+    aliases:
+      - { alias: javascript }
+      - { alias: JS, case_sensitive: true }
+      - { alias: es6 }
+  - slug: typescript
+    name: TypeScript
+    category: language
+    aliases:
+      - { alias: typescript }
+      - { alias: TS, case_sensitive: true }
+    implies: [javascript]
+  - slug: go
+    name: Go
+    category: language
+    aliases:
+      - { alias: golang }
+      - { alias: go lang }
+      - { alias: go programming }
+  - slug: java
+    name: Java
+    category: language
+    aliases:
+      - { alias: java }
+  - slug: kotlin
+    name: Kotlin
+    category: language
+    aliases:
+      - { alias: kotlin }
+  - slug: swift
+    name: Swift
+    category: language
+    aliases:
+      - { alias: swift }
+  - slug: php
+    name: PHP
+    category: language
+    aliases:
+      - { alias: php }
+  - slug: cpp
+    name: C++
+    category: language
+    aliases:
+      - { alias: c++ }
+  - slug: csharp
+    name: C#
+    category: language
+    aliases:
+      - { alias: "C#", case_sensitive: true }
+      - { alias: c sharp }
+  - slug: r-lang
+    name: R
+    category: language
+    aliases:
+      - { alias: r programming }
+      - { alias: bahasa r }
+      - { alias: rstudio }
+  - slug: sql
+    name: SQL
+    category: language
+    aliases:
+      - { alias: sql }
+      - { alias: structured query language }
+
+  # ===== frameworks & libraries =====
+  - slug: react
+    name: React
+    category: framework
+    aliases:
+      - { alias: react }
+      - { alias: reactjs }
+      - { alias: react.js }
+    implies: [javascript]
+  - slug: nextjs
+    name: Next.js
+    category: framework
+    aliases:
+      - { alias: next.js }
+      - { alias: nextjs }
+    implies: [react]
+  - slug: vue
+    name: Vue.js
+    category: framework
+    aliases:
+      - { alias: vue }
+      - { alias: vuejs }
+      - { alias: vue.js }
+    implies: [javascript]
+  - slug: nodejs
+    name: Node.js
+    category: framework
+    aliases:
+      - { alias: node.js }
+      - { alias: nodejs }
+    implies: [javascript]
+  - slug: flutter
+    name: Flutter
+    category: framework
+    aliases:
+      - { alias: flutter }
+  - slug: react-native
+    name: React Native
+    category: framework
+    aliases:
+      - { alias: react native }
+    implies: [react]
+  - slug: laravel
+    name: Laravel
+    category: framework
+    aliases:
+      - { alias: laravel }
+    implies: [php]
+  - slug: spring-boot
+    name: Spring Boot
+    category: framework
+    aliases:
+      - { alias: spring boot }
+      - { alias: springboot }
+    implies: [java]
+  - slug: fastapi
+    name: FastAPI
+    category: framework
+    aliases:
+      - { alias: fastapi }
+    implies: [python]
+  - slug: django
+    name: Django
+    category: framework
+    aliases:
+      - { alias: django }
+    implies: [python]
+  - slug: tailwind-css
+    name: Tailwind CSS
+    category: framework
+    aliases:
+      - { alias: tailwind }
+      - { alias: tailwind css }
+      - { alias: tailwindcss }
+  - slug: dotnet
+    name: .NET
+    category: framework
+    aliases:
+      - { alias: .net }
+      - { alias: asp.net }
+    implies: [csharp]
+
+  # ===== databases =====
+  - slug: postgresql
+    name: PostgreSQL
+    category: database
+    aliases:
+      - { alias: postgresql }
+      - { alias: postgres }
+    implies: [sql]
+  - slug: mysql
+    name: MySQL
+    category: database
+    aliases:
+      - { alias: mysql }
+    implies: [sql]
+  - slug: mongodb
+    name: MongoDB
+    category: database
+    aliases:
+      - { alias: mongodb }
+      - { alias: mongo }
+  - slug: redis
+    name: Redis
+    category: database
+    aliases:
+      - { alias: redis }
+  - slug: bigquery
+    name: BigQuery
+    category: database
+    aliases:
+      - { alias: bigquery }
+      - { alias: google bigquery }
+    implies: [sql]
+
+  # ===== cloud & devops =====
+  - slug: docker
+    name: Docker
+    category: devops
+    aliases:
+      - { alias: docker }
+  - slug: kubernetes
+    name: Kubernetes
+    category: devops
+    aliases:
+      - { alias: kubernetes }
+      - { alias: k8s }
+  - slug: aws
+    name: AWS
+    category: cloud
+    aliases:
+      - { alias: aws }
+      - { alias: amazon web services }
+  - slug: gcp
+    name: GCP
+    category: cloud
+    aliases:
+      - { alias: gcp }
+      - { alias: google cloud }
+      - { alias: google cloud platform }
+  - slug: git
+    name: Git
+    category: devops
+    aliases:
+      - { alias: git }
+      - { alias: github }
+      - { alias: gitlab }
+  - slug: ci-cd
+    name: CI/CD
+    category: devops
+    aliases:
+      - { alias: ci/cd }
+      - { alias: github actions }
+
+  # ===== data & ml =====
+  - slug: pandas
+    name: Pandas
+    category: data
+    aliases:
+      - { alias: pandas }
+    implies: [python]
+  - slug: excel
+    name: Microsoft Excel
+    category: data
+    aliases:
+      - { alias: excel }
+      - { alias: microsoft excel }
+      - { alias: ms excel }
+      - { alias: google sheets }
+  - slug: tableau
+    name: Tableau
+    category: data
+    aliases:
+      - { alias: tableau }
+  - slug: power-bi
+    name: Power BI
+    category: data
+    aliases:
+      - { alias: power bi }
+      - { alias: powerbi }
+  - slug: looker-studio
+    name: Looker Studio
+    category: data
+    aliases:
+      - { alias: looker studio }
+      - { alias: google data studio }
+      - { alias: looker }
+  - slug: scikit-learn
+    name: scikit-learn
+    category: ml
+    aliases:
+      - { alias: scikit-learn }
+      - { alias: sklearn }
+    implies: [python]
+  - slug: pytorch
+    name: PyTorch
+    category: ml
+    aliases:
+      - { alias: pytorch }
+    implies: [python]
+  - slug: tensorflow
+    name: TensorFlow
+    category: ml
+    aliases:
+      - { alias: tensorflow }
+    implies: [python]
+
+  # ===== design & product =====
+  - slug: figma
+    name: Figma
+    category: design
+    aliases:
+      - { alias: figma }
+  - slug: wireframing
+    name: Wireframing
+    category: design
+    aliases:
+      - { alias: wireframe }
+      - { alias: wireframing }
+  - slug: prototyping
+    name: Prototyping
+    category: design
+    aliases:
+      - { alias: prototyping }
+      - { alias: prototype }
+  - slug: design-system
+    name: Design System
+    category: design
+    aliases:
+      - { alias: design system }
+      - { alias: design systems }
+  - slug: user-research
+    name: User Research
+    category: design
+    aliases:
+      - { alias: user research }
+      - { alias: usability testing }
+  - slug: jira
+    name: Jira
+    category: product
+    aliases:
+      - { alias: jira }
+  - slug: product-roadmap
+    name: Product Roadmapping
+    category: product
+    aliases:
+      - { alias: product roadmap }
+      - { alias: roadmapping }
+  - slug: prd
+    name: PRD Writing
+    category: product
+    aliases:
+      - { alias: prd }
+      - { alias: product requirements document }
+  - slug: agile-scrum
+    name: Agile / Scrum
+    category: methodology
+    aliases:
+      - { alias: scrum }
+      - { alias: agile }
+  - slug: rest-api
+    name: REST API
+    category: tool
+    aliases:
+      - { alias: rest api }
+      - { alias: restful }
+      - { alias: restful api }
+  - slug: graphql
+    name: GraphQL
+    category: tool
+    aliases:
+      - { alias: graphql }

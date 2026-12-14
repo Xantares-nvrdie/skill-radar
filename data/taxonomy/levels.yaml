@@ -1,0 +1,42 @@
+# Evaluated in order on title first, then description (SRS §10.4).
+# Note: 'manager' is intentionally omitted to avoid clashing with 'product manager'.
+levels:
+  - level: intern
+    keywords:
+      - intern
+      - internship
+      - magang
+      - kerja praktik
+      - pkl
+      - mbkm
+
+  - level: senior
+    keywords:
+      - senior
+      - sr
+      - lead
+      - principal
+      - staff engineer
+      - head of
+
+  - level: entry
+    keywords:
+      - junior
+      - jr
+      - entry level
+      - fresh graduate
+      - fresh grad
+      - lulusan baru
+      - graduate program
+      - management trainee
+
+  - level: mid
+    keywords:
+      - mid level
+      - middle
+      - intermediate
+
+years_of_experience:
+  entry_max: 1
+  mid_max: 4
+  # >= 5 maps to senior

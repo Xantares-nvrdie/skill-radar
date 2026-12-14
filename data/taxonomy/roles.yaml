@@ -1,0 +1,95 @@
+# Priority order determines first-match precedence when a title matches multiple roles (SRS §10.4).
+roles:
+  - slug: ui-ux
+    name: UI/UX Designer
+    display_order: 5
+    priority: 1
+    keywords:
+      - ui ux
+      - ui designer
+      - ux designer
+      - product designer
+      - ux researcher
+      - desainer ui
+    excludes:
+      - graphic designer
+    search_queries:
+      - "UI UX Designer Intern Indonesia"
+      - "Product Designer Indonesia"
+
+  - slug: data-scientist
+    name: Data Scientist
+    display_order: 3
+    priority: 2
+    keywords:
+      - data scientist
+      - machine learning
+      - ml engineer
+      - ai engineer
+      - deep learning
+    excludes: []
+    search_queries:
+      - "Data Scientist Intern Indonesia"
+      - "Machine Learning Engineer Indonesia"
+
+  - slug: data-analyst
+    name: Data Analyst
+    display_order: 2
+    priority: 3
+    keywords:
+      - data analyst
+      - analis data
+      - business intelligence
+      - bi analyst
+      - product analyst
+      - analytics engineer
+      - analytics
+    excludes:
+      - sales analytics
+    search_queries:
+      - "Data Analyst Intern Indonesia"
+      - "Business Intelligence Analyst Indonesia"
+
+  - slug: pm
+    name: Product Manager
+    display_order: 4
+    priority: 4
+    keywords:
+      - product manager
+      - product management
+      - associate product manager
+      - apm
+      - product owner
+    excludes: []
+    search_queries:
+      - "Product Manager Intern Indonesia"
+      - "Associate Product Manager Indonesia"
+
+  - slug: swe
+    name: Software Engineer
+    display_order: 1
+    priority: 5
+    keywords:
+      - software engineer
+      - software developer
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - web developer
+      - mobile developer
+      - android developer
+      - ios developer
+      - flutter developer
+      - react developer
+      - golang
+      - programmer
+      - pengembang perangkat lunak
+    excludes:
+      - business developer
+      - business development
+      - sales engineer
+    search_queries:
+      - "Software Engineer Intern Indonesia"
+      - "Backend Developer Intern Indonesia"
+      - "Frontend Developer Intern Indonesia"

@@ -1,0 +1,17 @@
+# Source structured field -> title -> description (SRS §10.4).
+# If both Remote and Hybrid appear, Hybrid wins.
+work_modes:
+  Hybrid:
+    - hybrid
+  Remote:
+    - remote
+    - wfh
+    - wfa
+    - work from home
+    - work from anywhere
+    - fully remote
+  WFO:
+    - on site
+    - onsite
+    - wfo
+    - work from office

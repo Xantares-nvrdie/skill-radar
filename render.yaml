@@ -1,0 +1,38 @@
+# Render Blueprint for the Go API (SRS §13.1).
+# Deploys are triggered by .github/workflows/deploy-api.yml after migrations, never on push.
+services:
+  - type: web
+    name: skillradar-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health/live
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: GOMEMLIMIT
+        value: 400MiB
+      - key: DB_MAX_CONNS
+        value: "5"
+      - key: DB_MAX_CONN_IDLE_TIME
+        value: 2m
+      - key: SWAGGER_ENABLED
+        value: "true"
+      # Neon direct endpoint, skillradar_api role, sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Used once auth and the proxy-aware rate limiter land (SRS §8.3–8.5)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PROXY_SHARED_SECRETS
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
