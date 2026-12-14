@@ -1,0 +1,65 @@
+name: deploy-api
+
+# Requires branch protection on main (PRs + green ci-api), so only tested code reaches here.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "contracts/**"
+      - "data/taxonomy/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+
+      - name: Migrate (owner role)
+        env:
+          MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+        run: go tool goose -dir migrations postgres "$MIGRATION_DATABASE_URL" up
+
+      - name: Seed taxonomy (owner role)
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+          APP_ENV: production
+        run: go run ./cmd/seed --taxonomy ../../data/taxonomy
+
+      - name: Trigger Render deploy of this commit
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${GITHUB_SHA}" > /dev/null
+
+      - name: Wait until the new version is live and ready
+        env:
+          API_PUBLIC_URL: ${{ secrets.API_PUBLIC_URL }}
+        run: |
+          for i in $(seq 1 60); do
+            live=$(curl -fsS "$API_PUBLIC_URL/api/health/live" || true)
+            if echo "$live" | grep -q "\"version\":\"${GITHUB_SHA}\""; then
+              curl -fsS "$API_PUBLIC_URL/api/health/ready" && exit 0
+            fi
+            echo "attempt $i: not live yet"
+            sleep 10
+          done
+          echo "::error::New version did not become live within 10 minutes"
+          exit 1

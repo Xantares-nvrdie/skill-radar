@@ -1,0 +1,68 @@
+name: etl
+
+on:
+  # Enable once normalization + skill extraction land (SRS §10.2–10.5).
+  # Until then a scheduled run would only fetch raw data.
+  # schedule:
+  #   - cron: "0 0 * * 0" # Sunday 00:00 UTC = 07:00 WIB
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "ETL command"
+        required: true
+        default: "fetch --source google_jobs --dry-run"
+        type: choice
+        options:
+          - "fetch --source google_jobs --dry-run"
+          - "preflight"
+          - "refresh-mvs"
+          - "validate-taxonomy"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etl
+  cancel-in-progress: false
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    defaults:
+      run:
+        working-directory: pipeline
+    env:
+      ETL_DATABASE_URL: ${{ secrets.ETL_DATABASE_URL }}
+      SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+      ETL_MAX_SEARCHES_PER_RUN: ${{ vars.ETL_MAX_SEARCHES_PER_RUN || '25' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: |
+          if [ -f uv.lock ]; then
+            uv sync --frozen --no-dev
+          else
+            uv sync --no-dev
+          fi
+
+      - name: Run
+        env:
+          ETL_COMMAND: ${{ inputs.command || 'fetch --source google_jobs --dry-run' }}
+        # ETL_COMMAND is unquoted on purpose: it is split into CLI arguments.
+        run: uv run python -m skillradar_etl $ETL_COMMAND
+
+      - name: Upload raw postings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-postings-${{ github.run_id }}
+          path: pipeline/out/
+          retention-days: 7
+          if-no-files-found: ignore

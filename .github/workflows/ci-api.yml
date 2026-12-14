@@ -1,0 +1,95 @@
+name: ci-api
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "contracts/**"
+      - "data/taxonomy/**"
+      - ".github/workflows/ci-api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "contracts/**"
+      - "data/taxonomy/**"
+      - ".github/workflows/ci-api.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: skillradar_owner
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: skillradar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U skillradar_owner -d skillradar"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://skillradar_owner:postgres@localhost:5432/skillradar?sslmode=disable
+      TEST_DATABASE_URL: postgres://skillradar_owner:postgres@localhost:5432/skillradar?sslmode=disable
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+          working-directory: apps/api
+
+      - name: Codegen drift
+        run: |
+          go tool oapi-codegen -config internal/api/oapi-codegen.yaml ../../contracts/openapi.yaml
+          git diff --exit-code -- internal/api
+
+      - name: Migrations up from zero
+        run: go tool goose -dir migrations postgres "$DATABASE_URL" up
+
+      - name: Seeder is idempotent
+        run: |
+          go run ./cmd/seed --taxonomy ../../data/taxonomy
+          go run ./cmd/seed --taxonomy ../../data/taxonomy --with-dummy-jobs
+
+      - name: Tests
+        run: go test -race ./...
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -t skillradar-api:ci apps/api
+      - name: Image size under 20 MB
+        run: |
+          size=$(docker image inspect skillradar-api:ci --format '{{.Size}}')
+          echo "image size: $size bytes"
+          test "$size" -lt 20971520

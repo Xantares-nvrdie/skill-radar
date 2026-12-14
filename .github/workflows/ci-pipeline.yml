@@ -1,0 +1,51 @@
+name: ci-pipeline
+
+on:
+  pull_request:
+    paths:
+      - "pipeline/**"
+      - "data/taxonomy/**"
+      - ".github/workflows/ci-pipeline.yml"
+  push:
+    branches: [main]
+    paths:
+      - "pipeline/**"
+      - "data/taxonomy/**"
+      - ".github/workflows/ci-pipeline.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: |
+          if [ -f uv.lock ]; then
+            uv sync --frozen
+          else
+            uv sync
+          fi
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - run: uv run python -m skillradar_etl validate-taxonomy
+
+      - name: Audit dependencies
+        run: |
+          uv export --no-dev --no-hashes --format requirements-txt > /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt
