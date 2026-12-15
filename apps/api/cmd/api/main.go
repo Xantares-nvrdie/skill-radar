@@ -14,10 +14,13 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"skillradar/api/internal/api"
+	"skillradar/api/internal/cache"
 	"skillradar/api/internal/config"
 	"skillradar/api/internal/database"
 	"skillradar/api/internal/handler"
 	"skillradar/api/internal/middleware"
+	"skillradar/api/internal/repository"
+	"skillradar/api/internal/service"
 )
 
 // Overridden at build time via -ldflags "-X main.version=...".
@@ -78,9 +81,20 @@ func main() {
 		handler.WriteError(c, http.StatusNotFound, api.NOTFOUND, "Route not found", nil)
 	})
 
-	srvHandler := handler.NewServer(pool, version)
+	responseCache := cache.NewLRU[any](1000, 15*time.Minute)
+	refRepo := repository.NewReferenceRepo(pool)
+	analyticsRepo := repository.NewAnalyticsRepo(pool)
+
+	analyticsSvc := service.NewAnalyticsService(refRepo, analyticsRepo, responseCache, cfg.LowSampleThreshold, cfg.StaleAfter)
+	analyzerSvc := service.NewAnalyzerService(refRepo, analyticsRepo, responseCache, cfg.LowSampleThreshold, cfg.StaleAfter)
+	compareSvc := service.NewCompareService(refRepo, analyticsRepo, responseCache, cfg.LowSampleThreshold, cfg.StaleAfter)
+
+	srvHandler := handler.NewServer(pool, version, analyticsSvc, analyzerSvc, compareSvc)
 	api.RegisterHandlersWithOptions(router, srvHandler, api.GinServerOptions{
 		BaseURL: "/api",
+		ErrorHandler: func(c *gin.Context, err error, statusCode int) {
+			handler.WriteError(c, statusCode, api.VALIDATIONERROR, err.Error(), nil)
+		},
 	})
 
 	if cfg.SwaggerEnabled {

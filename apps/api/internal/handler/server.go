@@ -2,7 +2,11 @@ package handler
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -10,20 +14,35 @@ import (
 
 	"skillradar/api/internal/api"
 	"skillradar/api/internal/database"
+	"skillradar/api/internal/service"
 )
+
+const publicCacheControl = "public, max-age=60, stale-while-revalidate=300"
 
 // Server implements api.ServerInterface generated from contracts/openapi.yaml.
 type Server struct {
-	pool    *pgxpool.Pool
-	version string
+	pool      *pgxpool.Pool
+	version   string
+	analytics *service.AnalyticsService
+	analyzer  *service.AnalyzerService
+	compare   *service.CompareService
 }
 
 var _ api.ServerInterface = (*Server)(nil)
 
-func NewServer(pool *pgxpool.Pool, version string) *Server {
+func NewServer(
+	pool *pgxpool.Pool,
+	version string,
+	analytics *service.AnalyticsService,
+	analyzer *service.AnalyzerService,
+	compare *service.CompareService,
+) *Server {
 	return &Server{
-		pool:    pool,
-		version: version,
+		pool:      pool,
+		version:   version,
+		analytics: analytics,
+		analyzer:  analyzer,
+		compare:   compare,
 	}
 }
 
@@ -64,6 +83,145 @@ func (s *Server) GetHealthReady(c *gin.Context) {
 			SchemaVersion: schemaVer,
 		},
 	})
+}
+
+func (s *Server) GetRoles(c *gin.Context) {
+	resp, err := s.analytics.ListRoles(c.Request.Context())
+	if err != nil {
+		HandleDomainError(c, err)
+		return
+	}
+	c.Header("Cache-Control", publicCacheControl)
+	c.JSON(http.StatusOK, resp)
+}
+
+func (s *Server) GetSkills(c *gin.Context, params api.GetSkillsParams) {
+	q := ""
+	if params.Q != nil {
+		q = *params.Q
+	}
+	var category *string
+	if params.Category != nil {
+		val := string(*params.Category)
+		category = &val
+	}
+
+	resp, err := s.analytics.ListSkills(c.Request.Context(), q, category)
+	if err != nil {
+		HandleDomainError(c, err)
+		return
+	}
+	c.Header("Cache-Control", publicCacheControl)
+	c.JSON(http.StatusOK, resp)
+}
+
+func (s *Server) GetLocations(c *gin.Context, params api.GetLocationsParams) {
+	resp, err := s.analytics.ListLocations(c.Request.Context(), params.Role, splitCSVParam(params.Level))
+	if err != nil {
+		HandleDomainError(c, err)
+		return
+	}
+	c.Header("Cache-Control", publicCacheControl)
+	c.JSON(http.StatusOK, resp)
+}
+
+func (s *Server) GetAnalyticsOverview(c *gin.Context, params api.GetAnalyticsOverviewParams) {
+	var workMode *string
+	if params.WorkMode != nil {
+		val := string(*params.WorkMode)
+		workMode = &val
+	}
+
+	resp, err := s.analytics.GetOverview(c.Request.Context(), service.OverviewInput{
+		RoleSlug: params.Role,
+		Levels:   splitCSVParam(params.Level),
+		WorkMode: workMode,
+		Location: params.Location,
+		Limit:    params.Limit,
+	})
+	if err != nil {
+		HandleDomainError(c, err)
+		return
+	}
+	c.Header("Cache-Control", publicCacheControl)
+	c.JSON(http.StatusOK, resp)
+}
+
+func (s *Server) GetAnalyticsCompare(c *gin.Context, params api.GetAnalyticsCompareParams) {
+	resp, err := s.compare.Compare(
+		c.Request.Context(),
+		params.RoleA,
+		params.RoleB,
+		splitCSVParam(params.Level),
+	)
+	if err != nil {
+		HandleDomainError(c, err)
+		return
+	}
+	c.Header("Cache-Control", publicCacheControl)
+	c.JSON(http.StatusOK, resp)
+}
+
+func (s *Server) PostAnalyzerSkillGap(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+
+	var req struct {
+		RoleSlug   *string   `json:"role_slug"`
+		SkillSlugs *[]string `json:"skill_slugs"`
+		Levels     []string  `json:"levels"`
+	}
+
+	dec := json.NewDecoder(c.Request.Body)
+	if err := dec.Decode(&req); err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			WriteError(c, http.StatusRequestEntityTooLarge, api.PAYLOADTOOLARGE, "Request body exceeds 64 KB limit", nil)
+			return
+		}
+		if errors.Is(err, io.EOF) {
+			WriteError(c, http.StatusBadRequest, api.INVALIDJSON, "Request body is required", nil)
+			return
+		}
+		WriteError(c, http.StatusBadRequest, api.INVALIDJSON, "Invalid JSON payload", nil)
+		return
+	}
+
+	var missing []api.ErrorDetail
+	if req.RoleSlug == nil || strings.TrimSpace(*req.RoleSlug) == "" {
+		missing = append(missing, api.ErrorDetail{Field: "role_slug", Message: "is required"})
+	}
+	if req.SkillSlugs == nil {
+		missing = append(missing, api.ErrorDetail{Field: "skill_slugs", Message: "is required"})
+	}
+	if len(missing) > 0 {
+		WriteError(c, http.StatusBadRequest, api.VALIDATIONERROR, "Request validation failed", missing)
+		return
+	}
+
+	resp, err := s.analyzer.Analyze(c.Request.Context(), service.AnalyzeInput{
+		RoleSlug:   *req.RoleSlug,
+		SkillSlugs: *req.SkillSlugs,
+		Levels:     req.Levels,
+	})
+	if err != nil {
+		HandleDomainError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, resp)
+}
+
+func splitCSVParam(raw *string) []string {
+	if raw == nil || strings.TrimSpace(*raw) == "" {
+		return nil
+	}
+	parts := strings.Split(*raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.TrimSpace(p); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
 
 // RegisterDocs mounts the embedded OpenAPI JSON and Swagger UI at /api/docs.

@@ -38,10 +38,270 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active roles and 90-day job counts (FR-15) */
+        get: operations["getRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List or search active canonical skills (FR-16) */
+        get: operations["getSkills"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List canonical cities with job counts in the active window (FR-17) */
+        get: operations["getLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Skill Demand Dashboard overview for a role and optional filters (FR-01..04) */
+        get: operations["getAnalyticsOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare Top 20 skills between two distinct roles (FR-12..14) */
+        get: operations["getAnalyticsCompare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyzer/skill-gap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compute stateless Weighted Match Score against Top 15 role skills (FR-07..11) */
+        post: operations["postAnalyzerSkillGap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        ExperienceLevel: "intern" | "entry" | "mid" | "senior";
+        /** @enum {string} */
+        WorkModeFilter: "WFO" | "Hybrid" | "Remote";
+        /** @enum {string} */
+        WorkModeBucket: "WFO" | "Hybrid" | "Remote" | "Unknown";
+        /** @enum {string} */
+        SkillCategory: "language" | "framework" | "library" | "database" | "cloud" | "devops" | "data" | "ml" | "design" | "product" | "testing" | "tool" | "methodology";
+        RoleRef: {
+            slug: string;
+            name: string;
+        };
+        RoleSummary: {
+            slug: string;
+            name: string;
+            display_order: number;
+            total_jobs: number;
+            total_jobs_analyzed: number;
+        };
+        SkillItem: {
+            slug: string;
+            name: string;
+            category: components["schemas"]["SkillCategory"];
+        };
+        LocationSummary: {
+            location: string;
+            job_count: number;
+        };
+        FreshnessMeta: {
+            /** Format: date-time */
+            data_as_of: string;
+            /** Format: date-time */
+            window_start: string;
+            /** Format: date-time */
+            window_end: string;
+            data_stale: boolean;
+        };
+        AnalyticsMeta: {
+            /** Format: date-time */
+            data_as_of: string;
+            /** Format: date-time */
+            window_start: string;
+            /** Format: date-time */
+            window_end: string;
+            data_stale: boolean;
+            total_jobs: number;
+            total_jobs_analyzed: number;
+            low_sample_warning: boolean;
+        };
+        SkillDemand: {
+            skill_slug: string;
+            skill_name: string;
+            category: components["schemas"]["SkillCategory"];
+            demand_count: number;
+            /** Format: double */
+            demand_percentage: number;
+        };
+        RankedSkillDemand: {
+            rank: number;
+            skill_slug: string;
+            skill_name: string;
+            category: components["schemas"]["SkillCategory"];
+            demand_count: number;
+            /** Format: double */
+            demand_percentage: number;
+        };
+        WorkModeStat: {
+            work_mode: components["schemas"]["WorkModeBucket"];
+            job_count: number;
+            /** Format: double */
+            percentage: number;
+        };
+        OverviewFilters: {
+            levels: components["schemas"]["ExperienceLevel"][];
+            work_mode: components["schemas"]["WorkModeFilter"] | null;
+            location: string | null;
+        };
+        OverviewData: {
+            role: components["schemas"]["RoleRef"];
+            filters: components["schemas"]["OverviewFilters"];
+            top_skills: components["schemas"]["RankedSkillDemand"][];
+            work_mode_distribution: components["schemas"]["WorkModeStat"][];
+            top_cities: components["schemas"]["LocationSummary"][];
+        };
+        OverviewResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["OverviewData"];
+            meta: components["schemas"]["AnalyticsMeta"];
+        };
+        CompareRoleInfo: {
+            slug: string;
+            name: string;
+            total_jobs_analyzed: number;
+            low_sample_warning: boolean;
+        };
+        ComparedSkill: {
+            skill_slug: string;
+            skill_name: string;
+            category: components["schemas"]["SkillCategory"];
+            /** Format: double */
+            demand_percentage_a: number;
+            /** Format: double */
+            demand_percentage_b: number;
+        };
+        CompareData: {
+            top_n: number;
+            role_a: components["schemas"]["CompareRoleInfo"];
+            role_b: components["schemas"]["CompareRoleInfo"];
+            shared_skills: components["schemas"]["ComparedSkill"][];
+            unique_to_role_a: components["schemas"]["ComparedSkill"][];
+            unique_to_role_b: components["schemas"]["ComparedSkill"][];
+        };
+        CompareResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["CompareData"];
+            meta: components["schemas"]["FreshnessMeta"];
+        };
+        SkillGapRequest: {
+            role_slug: string;
+            skill_slugs: string[];
+            levels?: components["schemas"]["ExperienceLevel"][];
+        };
+        SkillGapData: {
+            role: components["schemas"]["RoleRef"];
+            levels: components["schemas"]["ExperienceLevel"][];
+            top_n: number;
+            /** Format: double */
+            match_score: number;
+            matched_skills: components["schemas"]["SkillDemand"][];
+            missing_priority_skills: components["schemas"]["SkillDemand"][];
+            other_owned_skills: components["schemas"]["SkillDemand"][];
+            ignored_skill_slugs: string[];
+        };
+        SkillGapResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["SkillGapData"];
+            meta: components["schemas"]["AnalyticsMeta"];
+        };
+        RolesResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["RoleSummary"][];
+            meta: components["schemas"]["FreshnessMeta"];
+        };
+        SkillsResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["SkillItem"][];
+        };
+        LocationsResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["LocationSummary"][];
+            meta: components["schemas"]["FreshnessMeta"];
+        };
         HealthLiveData: {
             /** @enum {string} */
             status: "ok";
@@ -131,6 +391,257 @@ export interface operations {
             };
             /** @description Database unreachable or schema mismatch */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active roles ordered by display_order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolesResponse"];
+                };
+            };
+            /** @description Database unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getSkills: {
+        parameters: {
+            query?: {
+                /** @description Case-insensitive substring match on slug, name, or alias (1-50 chars, max 20 results). */
+                q?: string;
+                /** @description Filter by canonical skill category. */
+                category?: components["schemas"]["SkillCategory"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matching active skills */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillsResponse"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getLocations: {
+        parameters: {
+            query?: {
+                /** @description Optional role slug to scope counts. */
+                role?: string;
+                /**
+                 * @description Optional comma-separated subset of intern,entry,mid,senior.
+                 * @example intern,entry
+                 */
+                level?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Canonical locations sorted by job_count DESC */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationsResponse"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown or inactive role slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getAnalyticsOverview: {
+        parameters: {
+            query: {
+                /** @description Target role slug (e.g. swe). */
+                role: string;
+                /**
+                 * @description Comma-separated subset of intern,entry,mid,senior.
+                 * @example intern,entry
+                 */
+                level?: string;
+                /** @description Filter by work mode (WFO, Hybrid, Remote). */
+                work_mode?: components["schemas"]["WorkModeFilter"];
+                /** @description Filter by canonical city name (1-100 chars). */
+                location?: string;
+                /** @description Number of top skills to return (5-50, default 15). */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Role skill demand overview and macro metrics */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown or inactive role slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getAnalyticsCompare: {
+        parameters: {
+            query: {
+                /** @description First role slug. */
+                role_a: string;
+                /** @description Second role slug (must differ from role_a). */
+                role_b: string;
+                /**
+                 * @description Optional comma-separated subset of intern,entry,mid,senior applied to both roles.
+                 * @example intern,entry
+                 */
+                level?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shared and role-specific skills across both roles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompareResponse"];
+                };
+            };
+            /** @description Invalid parameters or identical roles (SAME_ROLE) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown or inactive role slug */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAnalyzerSkillGap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillGapRequest"];
+            };
+        };
+        responses: {
+            /** @description Weighted match score and priority skill gap breakdown */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillGapResponse"];
+                };
+            };
+            /** @description Invalid JSON or validation failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown or inactive role slug */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

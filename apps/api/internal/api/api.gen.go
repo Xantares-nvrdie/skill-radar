@@ -8,13 +8,31 @@ import (
 	"compress/flate"
 	"encoding/base64"
 	"fmt"
+	"net/http"
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/gin-gonic/gin"
+	"github.com/oapi-codegen/runtime"
 )
+
+// Defines values for CompareResponseSuccess.
+const (
+	CompareResponseSuccessTrue CompareResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the CompareResponseSuccess enum.
+func (e CompareResponseSuccess) Valid() bool {
+	switch e {
+	case CompareResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for ErrorBodyCode.
 const (
@@ -100,6 +118,30 @@ func (e ErrorResponseSuccess) Valid() bool {
 	}
 }
 
+// Defines values for ExperienceLevel.
+const (
+	Entry  ExperienceLevel = "entry"
+	Intern ExperienceLevel = "intern"
+	Mid    ExperienceLevel = "mid"
+	Senior ExperienceLevel = "senior"
+)
+
+// Valid indicates whether the value is a known member of the ExperienceLevel enum.
+func (e ExperienceLevel) Valid() bool {
+	switch e {
+	case Entry:
+		return true
+	case Intern:
+		return true
+	case Mid:
+		return true
+	case Senior:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthLiveDataStatus.
 const (
 	HealthLiveDataStatusOk HealthLiveDataStatus = "ok"
@@ -175,6 +217,225 @@ func (e HealthReadyResponseSuccess) Valid() bool {
 	}
 }
 
+// Defines values for LocationsResponseSuccess.
+const (
+	LocationsResponseSuccessTrue LocationsResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the LocationsResponseSuccess enum.
+func (e LocationsResponseSuccess) Valid() bool {
+	switch e {
+	case LocationsResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for OverviewResponseSuccess.
+const (
+	OverviewResponseSuccessTrue OverviewResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the OverviewResponseSuccess enum.
+func (e OverviewResponseSuccess) Valid() bool {
+	switch e {
+	case OverviewResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RolesResponseSuccess.
+const (
+	RolesResponseSuccessTrue RolesResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the RolesResponseSuccess enum.
+func (e RolesResponseSuccess) Valid() bool {
+	switch e {
+	case RolesResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillCategory.
+const (
+	Cloud       SkillCategory = "cloud"
+	Data        SkillCategory = "data"
+	Database    SkillCategory = "database"
+	Design      SkillCategory = "design"
+	Devops      SkillCategory = "devops"
+	Framework   SkillCategory = "framework"
+	Language    SkillCategory = "language"
+	Library     SkillCategory = "library"
+	Methodology SkillCategory = "methodology"
+	Ml          SkillCategory = "ml"
+	Product     SkillCategory = "product"
+	Testing     SkillCategory = "testing"
+	Tool        SkillCategory = "tool"
+)
+
+// Valid indicates whether the value is a known member of the SkillCategory enum.
+func (e SkillCategory) Valid() bool {
+	switch e {
+	case Cloud:
+		return true
+	case Data:
+		return true
+	case Database:
+		return true
+	case Design:
+		return true
+	case Devops:
+		return true
+	case Framework:
+		return true
+	case Language:
+		return true
+	case Library:
+		return true
+	case Methodology:
+		return true
+	case Ml:
+		return true
+	case Product:
+		return true
+	case Testing:
+		return true
+	case Tool:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillGapResponseSuccess.
+const (
+	SkillGapResponseSuccessTrue SkillGapResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the SkillGapResponseSuccess enum.
+func (e SkillGapResponseSuccess) Valid() bool {
+	switch e {
+	case SkillGapResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SkillsResponseSuccess.
+const (
+	SkillsResponseSuccessTrue SkillsResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the SkillsResponseSuccess enum.
+func (e SkillsResponseSuccess) Valid() bool {
+	switch e {
+	case SkillsResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkModeBucket.
+const (
+	WorkModeBucketHybrid  WorkModeBucket = "Hybrid"
+	WorkModeBucketRemote  WorkModeBucket = "Remote"
+	WorkModeBucketUnknown WorkModeBucket = "Unknown"
+	WorkModeBucketWFO     WorkModeBucket = "WFO"
+)
+
+// Valid indicates whether the value is a known member of the WorkModeBucket enum.
+func (e WorkModeBucket) Valid() bool {
+	switch e {
+	case WorkModeBucketHybrid:
+		return true
+	case WorkModeBucketRemote:
+		return true
+	case WorkModeBucketUnknown:
+		return true
+	case WorkModeBucketWFO:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkModeFilter.
+const (
+	WorkModeFilterHybrid WorkModeFilter = "Hybrid"
+	WorkModeFilterRemote WorkModeFilter = "Remote"
+	WorkModeFilterWFO    WorkModeFilter = "WFO"
+)
+
+// Valid indicates whether the value is a known member of the WorkModeFilter enum.
+func (e WorkModeFilter) Valid() bool {
+	switch e {
+	case WorkModeFilterHybrid:
+		return true
+	case WorkModeFilterRemote:
+		return true
+	case WorkModeFilterWFO:
+		return true
+	default:
+		return false
+	}
+}
+
+// AnalyticsMeta defines model for AnalyticsMeta.
+type AnalyticsMeta struct {
+	DataAsOf          time.Time `json:"data_as_of"`
+	DataStale         bool      `json:"data_stale"`
+	LowSampleWarning  bool      `json:"low_sample_warning"`
+	TotalJobs         int       `json:"total_jobs"`
+	TotalJobsAnalyzed int       `json:"total_jobs_analyzed"`
+	WindowEnd         time.Time `json:"window_end"`
+	WindowStart       time.Time `json:"window_start"`
+}
+
+// CompareData defines model for CompareData.
+type CompareData struct {
+	RoleA         CompareRoleInfo `json:"role_a"`
+	RoleB         CompareRoleInfo `json:"role_b"`
+	SharedSkills  []ComparedSkill `json:"shared_skills"`
+	TopN          int             `json:"top_n"`
+	UniqueToRoleA []ComparedSkill `json:"unique_to_role_a"`
+	UniqueToRoleB []ComparedSkill `json:"unique_to_role_b"`
+}
+
+// CompareResponse defines model for CompareResponse.
+type CompareResponse struct {
+	Data    CompareData            `json:"data"`
+	Meta    FreshnessMeta          `json:"meta"`
+	Success CompareResponseSuccess `json:"success"`
+}
+
+// CompareResponseSuccess defines model for CompareResponse.Success.
+type CompareResponseSuccess bool
+
+// CompareRoleInfo defines model for CompareRoleInfo.
+type CompareRoleInfo struct {
+	LowSampleWarning  bool   `json:"low_sample_warning"`
+	Name              string `json:"name"`
+	Slug              string `json:"slug"`
+	TotalJobsAnalyzed int    `json:"total_jobs_analyzed"`
+}
+
+// ComparedSkill defines model for ComparedSkill.
+type ComparedSkill struct {
+	Category          SkillCategory `json:"category"`
+	DemandPercentageA float64       `json:"demand_percentage_a"`
+	DemandPercentageB float64       `json:"demand_percentage_b"`
+	SkillName         string        `json:"skill_name"`
+	SkillSlug         string        `json:"skill_slug"`
+}
+
 // ErrorBody defines model for ErrorBody.
 type ErrorBody struct {
 	Code      ErrorBodyCode  `json:"code"`
@@ -200,6 +461,17 @@ type ErrorResponse struct {
 
 // ErrorResponseSuccess defines model for ErrorResponse.Success.
 type ErrorResponseSuccess bool
+
+// ExperienceLevel defines model for ExperienceLevel.
+type ExperienceLevel string
+
+// FreshnessMeta defines model for FreshnessMeta.
+type FreshnessMeta struct {
+	DataAsOf    time.Time `json:"data_as_of"`
+	DataStale   bool      `json:"data_stale"`
+	WindowEnd   time.Time `json:"window_end"`
+	WindowStart time.Time `json:"window_start"`
+}
 
 // HealthLiveData defines model for HealthLiveData.
 type HealthLiveData struct {
@@ -242,14 +514,230 @@ type HealthReadyResponse struct {
 // HealthReadyResponseSuccess defines model for HealthReadyResponse.Success.
 type HealthReadyResponseSuccess bool
 
+// LocationSummary defines model for LocationSummary.
+type LocationSummary struct {
+	JobCount int    `json:"job_count"`
+	Location string `json:"location"`
+}
+
+// LocationsResponse defines model for LocationsResponse.
+type LocationsResponse struct {
+	Data    []LocationSummary        `json:"data"`
+	Meta    FreshnessMeta            `json:"meta"`
+	Success LocationsResponseSuccess `json:"success"`
+}
+
+// LocationsResponseSuccess defines model for LocationsResponse.Success.
+type LocationsResponseSuccess bool
+
+// OverviewData defines model for OverviewData.
+type OverviewData struct {
+	Filters              OverviewFilters     `json:"filters"`
+	Role                 RoleRef             `json:"role"`
+	TopCities            []LocationSummary   `json:"top_cities"`
+	TopSkills            []RankedSkillDemand `json:"top_skills"`
+	WorkModeDistribution []WorkModeStat      `json:"work_mode_distribution"`
+}
+
+// OverviewFilters defines model for OverviewFilters.
+type OverviewFilters struct {
+	Levels   []ExperienceLevel `json:"levels"`
+	Location *string           `json:"location"`
+	WorkMode *WorkModeFilter   `json:"work_mode"`
+}
+
+// OverviewResponse defines model for OverviewResponse.
+type OverviewResponse struct {
+	Data    OverviewData            `json:"data"`
+	Meta    AnalyticsMeta           `json:"meta"`
+	Success OverviewResponseSuccess `json:"success"`
+}
+
+// OverviewResponseSuccess defines model for OverviewResponse.Success.
+type OverviewResponseSuccess bool
+
+// RankedSkillDemand defines model for RankedSkillDemand.
+type RankedSkillDemand struct {
+	Category         SkillCategory `json:"category"`
+	DemandCount      int           `json:"demand_count"`
+	DemandPercentage float64       `json:"demand_percentage"`
+	Rank             int           `json:"rank"`
+	SkillName        string        `json:"skill_name"`
+	SkillSlug        string        `json:"skill_slug"`
+}
+
+// RoleRef defines model for RoleRef.
+type RoleRef struct {
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+// RoleSummary defines model for RoleSummary.
+type RoleSummary struct {
+	DisplayOrder      int    `json:"display_order"`
+	Name              string `json:"name"`
+	Slug              string `json:"slug"`
+	TotalJobs         int    `json:"total_jobs"`
+	TotalJobsAnalyzed int    `json:"total_jobs_analyzed"`
+}
+
+// RolesResponse defines model for RolesResponse.
+type RolesResponse struct {
+	Data    []RoleSummary        `json:"data"`
+	Meta    FreshnessMeta        `json:"meta"`
+	Success RolesResponseSuccess `json:"success"`
+}
+
+// RolesResponseSuccess defines model for RolesResponse.Success.
+type RolesResponseSuccess bool
+
+// SkillCategory defines model for SkillCategory.
+type SkillCategory string
+
+// SkillDemand defines model for SkillDemand.
+type SkillDemand struct {
+	Category         SkillCategory `json:"category"`
+	DemandCount      int           `json:"demand_count"`
+	DemandPercentage float64       `json:"demand_percentage"`
+	SkillName        string        `json:"skill_name"`
+	SkillSlug        string        `json:"skill_slug"`
+}
+
+// SkillGapData defines model for SkillGapData.
+type SkillGapData struct {
+	IgnoredSkillSlugs     []string          `json:"ignored_skill_slugs"`
+	Levels                []ExperienceLevel `json:"levels"`
+	MatchScore            float64           `json:"match_score"`
+	MatchedSkills         []SkillDemand     `json:"matched_skills"`
+	MissingPrioritySkills []SkillDemand     `json:"missing_priority_skills"`
+	OtherOwnedSkills      []SkillDemand     `json:"other_owned_skills"`
+	Role                  RoleRef           `json:"role"`
+	TopN                  int               `json:"top_n"`
+}
+
+// SkillGapRequest defines model for SkillGapRequest.
+type SkillGapRequest struct {
+	Levels     *[]ExperienceLevel `json:"levels,omitempty"`
+	RoleSlug   string             `json:"role_slug"`
+	SkillSlugs []string           `json:"skill_slugs"`
+}
+
+// SkillGapResponse defines model for SkillGapResponse.
+type SkillGapResponse struct {
+	Data    SkillGapData            `json:"data"`
+	Meta    AnalyticsMeta           `json:"meta"`
+	Success SkillGapResponseSuccess `json:"success"`
+}
+
+// SkillGapResponseSuccess defines model for SkillGapResponse.Success.
+type SkillGapResponseSuccess bool
+
+// SkillItem defines model for SkillItem.
+type SkillItem struct {
+	Category SkillCategory `json:"category"`
+	Name     string        `json:"name"`
+	Slug     string        `json:"slug"`
+}
+
+// SkillsResponse defines model for SkillsResponse.
+type SkillsResponse struct {
+	Data    []SkillItem           `json:"data"`
+	Success SkillsResponseSuccess `json:"success"`
+}
+
+// SkillsResponseSuccess defines model for SkillsResponse.Success.
+type SkillsResponseSuccess bool
+
+// WorkModeBucket defines model for WorkModeBucket.
+type WorkModeBucket string
+
+// WorkModeFilter defines model for WorkModeFilter.
+type WorkModeFilter string
+
+// WorkModeStat defines model for WorkModeStat.
+type WorkModeStat struct {
+	JobCount   int            `json:"job_count"`
+	Percentage float64        `json:"percentage"`
+	WorkMode   WorkModeBucket `json:"work_mode"`
+}
+
+// GetAnalyticsCompareParams defines parameters for GetAnalyticsCompare.
+type GetAnalyticsCompareParams struct {
+	// RoleA First role slug.
+	RoleA string `form:"role_a" json:"role_a"`
+
+	// RoleB Second role slug (must differ from role_a).
+	RoleB string `form:"role_b" json:"role_b"`
+
+	// Level Optional comma-separated subset of intern,entry,mid,senior applied to both roles.
+	Level *string `form:"level,omitempty" json:"level,omitempty"`
+}
+
+// GetAnalyticsOverviewParams defines parameters for GetAnalyticsOverview.
+type GetAnalyticsOverviewParams struct {
+	// Role Target role slug (e.g. swe).
+	Role string `form:"role" json:"role"`
+
+	// Level Comma-separated subset of intern,entry,mid,senior.
+	Level *string `form:"level,omitempty" json:"level,omitempty"`
+
+	// WorkMode Filter by work mode (WFO, Hybrid, Remote).
+	WorkMode *WorkModeFilter `form:"work_mode,omitempty" json:"work_mode,omitempty"`
+
+	// Location Filter by canonical city name (1-100 chars).
+	Location *string `form:"location,omitempty" json:"location,omitempty"`
+
+	// Limit Number of top skills to return (5-50, default 15).
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// GetLocationsParams defines parameters for GetLocations.
+type GetLocationsParams struct {
+	// Role Optional role slug to scope counts.
+	Role *string `form:"role,omitempty" json:"role,omitempty"`
+
+	// Level Optional comma-separated subset of intern,entry,mid,senior.
+	Level *string `form:"level,omitempty" json:"level,omitempty"`
+}
+
+// GetSkillsParams defines parameters for GetSkills.
+type GetSkillsParams struct {
+	// Q Case-insensitive substring match on slug, name, or alias (1-50 chars, max 20 results).
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Category Filter by canonical skill category.
+	Category *SkillCategory `form:"category,omitempty" json:"category,omitempty"`
+}
+
+// PostAnalyzerSkillGapJSONRequestBody defines body for PostAnalyzerSkillGap for application/json ContentType.
+type PostAnalyzerSkillGapJSONRequestBody = SkillGapRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// GetAnalyticsCompare Compare Top 20 skills between two distinct roles (FR-12..14)
+	// (GET /analytics/compare)
+	GetAnalyticsCompare(c *gin.Context, params GetAnalyticsCompareParams)
+	// GetAnalyticsOverview Skill Demand Dashboard overview for a role and optional filters (FR-01..04)
+	// (GET /analytics/overview)
+	GetAnalyticsOverview(c *gin.Context, params GetAnalyticsOverviewParams)
+	// PostAnalyzerSkillGap Compute stateless Weighted Match Score against Top 15 role skills (FR-07..11)
+	// (POST /analyzer/skill-gap)
+	PostAnalyzerSkillGap(c *gin.Context)
 	// GetHealthLive Process liveness probe (no DB call)
 	// (GET /health/live)
 	GetHealthLive(c *gin.Context)
 	// GetHealthReady Readiness probe (DB connectivity and schema version)
 	// (GET /health/ready)
 	GetHealthReady(c *gin.Context)
+	// GetLocations List canonical cities with job counts in the active window (FR-17)
+	// (GET /locations)
+	GetLocations(c *gin.Context, params GetLocationsParams)
+	// GetRoles List active roles and 90-day job counts (FR-15)
+	// (GET /roles)
+	GetRoles(c *gin.Context)
+	// GetSkills List or search active canonical skills (FR-16)
+	// (GET /skills)
+	GetSkills(c *gin.Context, params GetSkillsParams)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -260,6 +748,121 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(c *gin.Context)
+
+// GetAnalyticsCompare operation middleware
+func (siw *ServerInterfaceWrapper) GetAnalyticsCompare(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAnalyticsCompareParams
+
+	// ------------- Required query parameter "role_a" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "role_a", c.Request.URL.Query(), &params.RoleA, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role_a: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "role_b" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "role_b", c.Request.URL.Query(), &params.RoleB, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role_b: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "level" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "level", c.Request.URL.Query(), &params.Level, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter level: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetAnalyticsCompare(c, params)
+}
+
+// GetAnalyticsOverview operation middleware
+func (siw *ServerInterfaceWrapper) GetAnalyticsOverview(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAnalyticsOverviewParams
+
+	// ------------- Required query parameter "role" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "role", c.Request.URL.Query(), &params.Role, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "level" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "level", c.Request.URL.Query(), &params.Level, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter level: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "work_mode" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "work_mode", c.Request.URL.Query(), &params.WorkMode, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter work_mode: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "location" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "location", c.Request.URL.Query(), &params.Location, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter location: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", c.Request.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter limit: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetAnalyticsOverview(c, params)
+}
+
+// PostAnalyzerSkillGap operation middleware
+func (siw *ServerInterfaceWrapper) PostAnalyzerSkillGap(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostAnalyzerSkillGap(c)
+}
 
 // GetHealthLive operation middleware
 func (siw *ServerInterfaceWrapper) GetHealthLive(c *gin.Context) {
@@ -285,6 +888,89 @@ func (siw *ServerInterfaceWrapper) GetHealthReady(c *gin.Context) {
 	}
 
 	siw.Handler.GetHealthReady(c)
+}
+
+// GetLocations operation middleware
+func (siw *ServerInterfaceWrapper) GetLocations(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetLocationsParams
+
+	// ------------- Optional query parameter "role" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "role", c.Request.URL.Query(), &params.Role, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "level" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "level", c.Request.URL.Query(), &params.Level, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter level: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetLocations(c, params)
+}
+
+// GetRoles operation middleware
+func (siw *ServerInterfaceWrapper) GetRoles(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetRoles(c)
+}
+
+// GetSkills operation middleware
+func (siw *ServerInterfaceWrapper) GetSkills(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetSkillsParams
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", c.Request.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter q: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "category" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "category", c.Request.URL.Query(), &params.Category, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter category: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetSkills(c, params)
 }
 
 // GinServerOptions provides options for the Gin server.
@@ -316,6 +1002,12 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 
 	router.GET(options.BaseURL+"/health/live", wrapper.GetHealthLive)
 	router.GET(options.BaseURL+"/health/ready", wrapper.GetHealthReady)
+	router.GET(options.BaseURL+"/roles", wrapper.GetRoles)
+	router.GET(options.BaseURL+"/skills", wrapper.GetSkills)
+	router.GET(options.BaseURL+"/locations", wrapper.GetLocations)
+	router.GET(options.BaseURL+"/analytics/overview", wrapper.GetAnalyticsOverview)
+	router.GET(options.BaseURL+"/analytics/compare", wrapper.GetAnalyticsCompare)
+	router.POST(options.BaseURL+"/analyzer/skill-gap", wrapper.PostAnalyzerSkillGap)
 }
 
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
@@ -323,22 +1015,55 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,
