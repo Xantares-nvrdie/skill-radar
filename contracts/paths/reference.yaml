@@ -1,0 +1,91 @@
+roles:
+  get:
+    operationId: getRoles
+    summary: List active roles and 90-day job counts (FR-15)
+    tags: [Reference]
+    responses:
+      "200":
+        description: Active roles ordered by display_order
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reference.yaml#/RolesResponse
+      "503":
+        description: Database unavailable
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+skills:
+  get:
+    operationId: getSkills
+    summary: List or search active canonical skills (FR-16)
+    tags: [Reference]
+    parameters:
+      - name: q
+        in: query
+        required: false
+        description: Case-insensitive substring match on slug, name, or alias (1-50 chars, max 20 results).
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 50
+      - name: category
+        in: query
+        required: false
+        description: Filter by canonical skill category.
+        schema:
+          $ref: ../schemas/common.yaml#/SkillCategory
+    responses:
+      "200":
+        description: Matching active skills
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reference.yaml#/SkillsResponse
+      "400":
+        description: Invalid query parameters
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+locations:
+  get:
+    operationId: getLocations
+    summary: List canonical cities with job counts in the active window (FR-17)
+    tags: [Reference]
+    parameters:
+      - name: role
+        in: query
+        required: false
+        description: Optional role slug to scope counts.
+        schema:
+          type: string
+      - name: level
+        in: query
+        required: false
+        description: Optional comma-separated subset of intern,entry,mid,senior.
+        example: intern,entry
+        schema:
+          type: string
+    responses:
+      "200":
+        description: Canonical locations sorted by job_count DESC
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/reference.yaml#/LocationsResponse
+      "400":
+        description: Invalid query parameters
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown or inactive role slug
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse

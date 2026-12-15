@@ -144,17 +144,45 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
-        ExperienceLevel: "intern" | "entry" | "mid" | "senior";
-        /** @enum {string} */
-        WorkModeFilter: "WFO" | "Hybrid" | "Remote";
-        /** @enum {string} */
-        WorkModeBucket: "WFO" | "Hybrid" | "Remote" | "Unknown";
-        /** @enum {string} */
-        SkillCategory: "language" | "framework" | "library" | "database" | "cloud" | "devops" | "data" | "ml" | "design" | "product" | "testing" | "tool" | "methodology";
-        RoleRef: {
-            slug: string;
-            name: string;
+        HealthLiveData: {
+            /** @enum {string} */
+            status: "ok";
+            version: string;
+        };
+        HealthLiveResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["HealthLiveData"];
+        };
+        HealthReadyData: {
+            /** @enum {string} */
+            status: "ready";
+            version: string;
+            /** @enum {string} */
+            db: "ok";
+            /** Format: int64 */
+            schema_version: number;
+        };
+        HealthReadyResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["HealthReadyData"];
+        };
+        ErrorDetail: {
+            field: string;
+            message: string;
+        };
+        ErrorBody: {
+            /** @enum {string} */
+            code: "INVALID_JSON" | "VALIDATION_ERROR" | "SAME_ROLE" | "UNAUTHORIZED" | "TOKEN_EXPIRED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "TOKEN_ROTATED" | "REFRESH_TOKEN_REUSED" | "SESSION_EXPIRED" | "FORBIDDEN_ORIGIN" | "ROLE_NOT_FOUND" | "NOT_FOUND" | "EMAIL_TAKEN" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "TOO_MANY_ATTEMPTS" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE";
+            message: string;
+            details?: components["schemas"]["ErrorDetail"][];
+            request_id: string;
+        };
+        ErrorResponse: {
+            /** @enum {boolean} */
+            success: false;
+            error: components["schemas"]["ErrorBody"];
         };
         RoleSummary: {
             slug: string;
@@ -162,15 +190,6 @@ export interface components {
             display_order: number;
             total_jobs: number;
             total_jobs_analyzed: number;
-        };
-        SkillItem: {
-            slug: string;
-            name: string;
-            category: components["schemas"]["SkillCategory"];
-        };
-        LocationSummary: {
-            location: string;
-            job_count: number;
         };
         FreshnessMeta: {
             /** Format: date-time */
@@ -180,6 +199,71 @@ export interface components {
             /** Format: date-time */
             window_end: string;
             data_stale: boolean;
+        };
+        RolesResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["RoleSummary"][];
+            meta: components["schemas"]["FreshnessMeta"];
+        };
+        /** @enum {string} */
+        SkillCategory: "language" | "framework" | "library" | "database" | "cloud" | "devops" | "data" | "ml" | "design" | "product" | "testing" | "tool" | "methodology";
+        SkillItem: {
+            slug: string;
+            name: string;
+            category: components["schemas"]["SkillCategory"];
+        };
+        SkillsResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["SkillItem"][];
+        };
+        LocationSummary: {
+            location: string;
+            job_count: number;
+        };
+        LocationsResponse: {
+            /** @enum {boolean} */
+            success: true;
+            data: components["schemas"]["LocationSummary"][];
+            meta: components["schemas"]["FreshnessMeta"];
+        };
+        /** @enum {string} */
+        WorkModeFilter: "WFO" | "Hybrid" | "Remote";
+        RoleRef: {
+            slug: string;
+            name: string;
+        };
+        /** @enum {string} */
+        ExperienceLevel: "intern" | "entry" | "mid" | "senior";
+        OverviewFilters: {
+            levels: components["schemas"]["ExperienceLevel"][];
+            work_mode: components["schemas"]["WorkModeFilter"] | null;
+            location: string | null;
+        };
+        RankedSkillDemand: {
+            rank: number;
+            skill_slug: string;
+            skill_name: string;
+            category: components["schemas"]["SkillCategory"];
+            demand_count: number;
+            /** Format: double */
+            demand_percentage: number;
+        };
+        /** @enum {string} */
+        WorkModeBucket: "WFO" | "Hybrid" | "Remote" | "Unknown";
+        WorkModeStat: {
+            work_mode: components["schemas"]["WorkModeBucket"];
+            job_count: number;
+            /** Format: double */
+            percentage: number;
+        };
+        OverviewData: {
+            role: components["schemas"]["RoleRef"];
+            filters: components["schemas"]["OverviewFilters"];
+            top_skills: components["schemas"]["RankedSkillDemand"][];
+            work_mode_distribution: components["schemas"]["WorkModeStat"][];
+            top_cities: components["schemas"]["LocationSummary"][];
         };
         AnalyticsMeta: {
             /** Format: date-time */
@@ -192,41 +276,6 @@ export interface components {
             total_jobs: number;
             total_jobs_analyzed: number;
             low_sample_warning: boolean;
-        };
-        SkillDemand: {
-            skill_slug: string;
-            skill_name: string;
-            category: components["schemas"]["SkillCategory"];
-            demand_count: number;
-            /** Format: double */
-            demand_percentage: number;
-        };
-        RankedSkillDemand: {
-            rank: number;
-            skill_slug: string;
-            skill_name: string;
-            category: components["schemas"]["SkillCategory"];
-            demand_count: number;
-            /** Format: double */
-            demand_percentage: number;
-        };
-        WorkModeStat: {
-            work_mode: components["schemas"]["WorkModeBucket"];
-            job_count: number;
-            /** Format: double */
-            percentage: number;
-        };
-        OverviewFilters: {
-            levels: components["schemas"]["ExperienceLevel"][];
-            work_mode: components["schemas"]["WorkModeFilter"] | null;
-            location: string | null;
-        };
-        OverviewData: {
-            role: components["schemas"]["RoleRef"];
-            filters: components["schemas"]["OverviewFilters"];
-            top_skills: components["schemas"]["RankedSkillDemand"][];
-            work_mode_distribution: components["schemas"]["WorkModeStat"][];
-            top_cities: components["schemas"]["LocationSummary"][];
         };
         OverviewResponse: {
             /** @enum {boolean} */
@@ -268,6 +317,14 @@ export interface components {
             skill_slugs: string[];
             levels?: components["schemas"]["ExperienceLevel"][];
         };
+        SkillDemand: {
+            skill_slug: string;
+            skill_name: string;
+            category: components["schemas"]["SkillCategory"];
+            demand_count: number;
+            /** Format: double */
+            demand_percentage: number;
+        };
         SkillGapData: {
             role: components["schemas"]["RoleRef"];
             levels: components["schemas"]["ExperienceLevel"][];
@@ -284,63 +341,6 @@ export interface components {
             success: true;
             data: components["schemas"]["SkillGapData"];
             meta: components["schemas"]["AnalyticsMeta"];
-        };
-        RolesResponse: {
-            /** @enum {boolean} */
-            success: true;
-            data: components["schemas"]["RoleSummary"][];
-            meta: components["schemas"]["FreshnessMeta"];
-        };
-        SkillsResponse: {
-            /** @enum {boolean} */
-            success: true;
-            data: components["schemas"]["SkillItem"][];
-        };
-        LocationsResponse: {
-            /** @enum {boolean} */
-            success: true;
-            data: components["schemas"]["LocationSummary"][];
-            meta: components["schemas"]["FreshnessMeta"];
-        };
-        HealthLiveData: {
-            /** @enum {string} */
-            status: "ok";
-            version: string;
-        };
-        HealthLiveResponse: {
-            /** @enum {boolean} */
-            success: true;
-            data: components["schemas"]["HealthLiveData"];
-        };
-        HealthReadyData: {
-            /** @enum {string} */
-            status: "ready";
-            version: string;
-            /** @enum {string} */
-            db: "ok";
-            /** Format: int64 */
-            schema_version: number;
-        };
-        HealthReadyResponse: {
-            /** @enum {boolean} */
-            success: true;
-            data: components["schemas"]["HealthReadyData"];
-        };
-        ErrorDetail: {
-            field: string;
-            message: string;
-        };
-        ErrorBody: {
-            /** @enum {string} */
-            code: "INVALID_JSON" | "VALIDATION_ERROR" | "SAME_ROLE" | "UNAUTHORIZED" | "TOKEN_EXPIRED" | "INVALID_CREDENTIALS" | "INVALID_REFRESH_TOKEN" | "TOKEN_ROTATED" | "REFRESH_TOKEN_REUSED" | "SESSION_EXPIRED" | "FORBIDDEN_ORIGIN" | "ROLE_NOT_FOUND" | "NOT_FOUND" | "EMAIL_TAKEN" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "TOO_MANY_ATTEMPTS" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE";
-            message: string;
-            details?: components["schemas"]["ErrorDetail"][];
-            request_id: string;
-        };
-        ErrorResponse: {
-            /** @enum {boolean} */
-            success: false;
-            error: components["schemas"]["ErrorBody"];
         };
     };
     responses: never;

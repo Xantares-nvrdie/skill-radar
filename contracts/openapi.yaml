@@ -1,76 +1,80 @@
+# GENERATED from contracts/root.yaml via `make gen` — DO NOT EDIT DIRECTLY.
 openapi: 3.0.3
 info:
   title: SkillRadar API
   version: 0.2.0
   description: >-
-    Wire-format source of truth for SkillRadar (SRS §6).
-    Go server interfaces and TypeScript types are generated from this file.
+    Wire-format source of truth for SkillRadar (SRS §6). Edit files under
+    contracts/paths/ and contracts/schemas/, then run `make gen` to bundle
+    contracts/openapi.yaml and regenerate Go & TypeScript types.
 servers:
   - url: /api
     description: Same-origin API via Next.js proxy
-
 paths:
   /health/live:
     get:
       operationId: getHealthLive
       summary: Process liveness probe (no DB call)
-      tags: [Health]
+      tags:
+        - Health
       responses:
-        "200":
+        '200':
           description: Process is alive
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthLiveResponse"
-
+                $ref: '#/components/schemas/HealthLiveResponse'
   /health/ready:
     get:
       operationId: getHealthReady
       summary: Readiness probe (DB connectivity and schema version)
-      tags: [Health]
+      tags:
+        - Health
       responses:
-        "200":
+        '200':
           description: Ready to serve traffic
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthReadyResponse"
-        "503":
+                $ref: '#/components/schemas/HealthReadyResponse'
+        '503':
           description: Database unreachable or schema mismatch
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
   /roles:
     get:
       operationId: getRoles
       summary: List active roles and 90-day job counts (FR-15)
-      tags: [Reference]
+      tags:
+        - Reference
       responses:
-        "200":
+        '200':
           description: Active roles ordered by display_order
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RolesResponse"
-        "503":
+                $ref: '#/components/schemas/RolesResponse'
+        '503':
           description: Database unavailable
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
   /skills:
     get:
       operationId: getSkills
       summary: List or search active canonical skills (FR-16)
-      tags: [Reference]
+      tags:
+        - Reference
       parameters:
         - name: q
           in: query
           required: false
-          description: Case-insensitive substring match on slug, name, or alias (1-50 chars, max 20 results).
+          description: >-
+            Case-insensitive substring match on slug, name, or alias (1-50
+            chars, max 20 results).
           schema:
             type: string
             minLength: 1
@@ -80,26 +84,26 @@ paths:
           required: false
           description: Filter by canonical skill category.
           schema:
-            $ref: "#/components/schemas/SkillCategory"
+            $ref: '#/components/schemas/SkillCategory'
       responses:
-        "200":
+        '200':
           description: Matching active skills
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SkillsResponse"
-        "400":
+                $ref: '#/components/schemas/SkillsResponse'
+        '400':
           description: Invalid query parameters
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
   /locations:
     get:
       operationId: getLocations
       summary: List canonical cities with job counts in the active window (FR-17)
-      tags: [Reference]
+      tags:
+        - Reference
       parameters:
         - name: role
           in: query
@@ -115,30 +119,32 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Canonical locations sorted by job_count DESC
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LocationsResponse"
-        "400":
+                $ref: '#/components/schemas/LocationsResponse'
+        '400':
           description: Invalid query parameters
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "404":
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
           description: Unknown or inactive role slug
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
   /analytics/overview:
     get:
       operationId: getAnalyticsOverview
-      summary: Skill Demand Dashboard overview for a role and optional filters (FR-01..04)
-      tags: [Analytics]
+      summary: >-
+        Skill Demand Dashboard overview for a role and optional filters
+        (FR-01..04)
+      tags:
+        - Analytics
       parameters:
         - name: role
           in: query
@@ -158,7 +164,7 @@ paths:
           required: false
           description: Filter by work mode (WFO, Hybrid, Remote).
           schema:
-            $ref: "#/components/schemas/WorkModeFilter"
+            $ref: '#/components/schemas/WorkModeFilter'
         - name: location
           in: query
           required: false
@@ -177,30 +183,30 @@ paths:
             maximum: 50
             default: 15
       responses:
-        "200":
+        '200':
           description: Role skill demand overview and macro metrics
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OverviewResponse"
-        "400":
+                $ref: '#/components/schemas/OverviewResponse'
+        '400':
           description: Invalid query parameters
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "404":
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
           description: Unknown or inactive role slug
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
   /analytics/compare:
     get:
       operationId: getAnalyticsCompare
       summary: Compare Top 20 skills between two distinct roles (FR-12..14)
-      tags: [Analytics]
+      tags:
+        - Analytics
       parameters:
         - name: role_a
           in: query
@@ -217,507 +223,139 @@ paths:
         - name: level
           in: query
           required: false
-          description: Optional comma-separated subset of intern,entry,mid,senior applied to both roles.
+          description: >-
+            Optional comma-separated subset of intern,entry,mid,senior applied
+            to both roles.
           example: intern,entry
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Shared and role-specific skills across both roles
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CompareResponse"
-        "400":
+                $ref: '#/components/schemas/CompareResponse'
+        '400':
           description: Invalid parameters or identical roles (SAME_ROLE)
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "404":
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
           description: Unknown or inactive role slug
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
   /analyzer/skill-gap:
     post:
       operationId: postAnalyzerSkillGap
-      summary: Compute stateless Weighted Match Score against Top 15 role skills (FR-07..11)
-      tags: [Analyzer]
+      summary: >-
+        Compute stateless Weighted Match Score against Top 15 role skills
+        (FR-07..11)
+      tags:
+        - Analyzer
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SkillGapRequest"
+              $ref: '#/components/schemas/SkillGapRequest'
       responses:
-        "200":
+        '200':
           description: Weighted match score and priority skill gap breakdown
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SkillGapResponse"
-        "400":
+                $ref: '#/components/schemas/SkillGapResponse'
+        '400':
           description: Invalid JSON or validation failure
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "404":
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
           description: Unknown or inactive role slug
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
-    ExperienceLevel:
-      type: string
-      enum: [intern, entry, mid, senior]
-
-    WorkModeFilter:
-      type: string
-      enum: [WFO, Hybrid, Remote]
-
-    WorkModeBucket:
-      type: string
-      enum: [WFO, Hybrid, Remote, Unknown]
-
-    SkillCategory:
-      type: string
-      enum:
-        - language
-        - framework
-        - library
-        - database
-        - cloud
-        - devops
-        - data
-        - ml
-        - design
-        - product
-        - testing
-        - tool
-        - methodology
-
-    RoleRef:
-      type: object
-      required: [slug, name]
-      properties:
-        slug:
-          type: string
-        name:
-          type: string
-
-    RoleSummary:
-      type: object
-      required: [slug, name, display_order, total_jobs, total_jobs_analyzed]
-      properties:
-        slug:
-          type: string
-        name:
-          type: string
-        display_order:
-          type: integer
-        total_jobs:
-          type: integer
-        total_jobs_analyzed:
-          type: integer
-
-    SkillItem:
-      type: object
-      required: [slug, name, category]
-      properties:
-        slug:
-          type: string
-        name:
-          type: string
-        category:
-          $ref: "#/components/schemas/SkillCategory"
-
-    LocationSummary:
-      type: object
-      required: [location, job_count]
-      properties:
-        location:
-          type: string
-        job_count:
-          type: integer
-
-    FreshnessMeta:
-      type: object
-      required: [data_as_of, window_start, window_end, data_stale]
-      properties:
-        data_as_of:
-          type: string
-          format: date-time
-        window_start:
-          type: string
-          format: date-time
-        window_end:
-          type: string
-          format: date-time
-        data_stale:
-          type: boolean
-
-    AnalyticsMeta:
-      type: object
-      required:
-        - data_as_of
-        - window_start
-        - window_end
-        - data_stale
-        - total_jobs
-        - total_jobs_analyzed
-        - low_sample_warning
-      properties:
-        data_as_of:
-          type: string
-          format: date-time
-        window_start:
-          type: string
-          format: date-time
-        window_end:
-          type: string
-          format: date-time
-        data_stale:
-          type: boolean
-        total_jobs:
-          type: integer
-        total_jobs_analyzed:
-          type: integer
-        low_sample_warning:
-          type: boolean
-
-    SkillDemand:
-      type: object
-      required: [skill_slug, skill_name, category, demand_count, demand_percentage]
-      properties:
-        skill_slug:
-          type: string
-        skill_name:
-          type: string
-        category:
-          $ref: "#/components/schemas/SkillCategory"
-        demand_count:
-          type: integer
-        demand_percentage:
-          type: number
-          format: double
-
-    RankedSkillDemand:
-      type: object
-      required: [rank, skill_slug, skill_name, category, demand_count, demand_percentage]
-      properties:
-        rank:
-          type: integer
-        skill_slug:
-          type: string
-        skill_name:
-          type: string
-        category:
-          $ref: "#/components/schemas/SkillCategory"
-        demand_count:
-          type: integer
-        demand_percentage:
-          type: number
-          format: double
-
-    WorkModeStat:
-      type: object
-      required: [work_mode, job_count, percentage]
-      properties:
-        work_mode:
-          $ref: "#/components/schemas/WorkModeBucket"
-        job_count:
-          type: integer
-        percentage:
-          type: number
-          format: double
-
-    OverviewFilters:
-      type: object
-      required: [levels, work_mode, location]
-      properties:
-        levels:
-          type: array
-          items:
-            $ref: "#/components/schemas/ExperienceLevel"
-        work_mode:
-          nullable: true
-          allOf:
-            - $ref: "#/components/schemas/WorkModeFilter"
-        location:
-          type: string
-          nullable: true
-
-    OverviewData:
-      type: object
-      required: [role, filters, top_skills, work_mode_distribution, top_cities]
-      properties:
-        role:
-          $ref: "#/components/schemas/RoleRef"
-        filters:
-          $ref: "#/components/schemas/OverviewFilters"
-        top_skills:
-          type: array
-          items:
-            $ref: "#/components/schemas/RankedSkillDemand"
-        work_mode_distribution:
-          type: array
-          items:
-            $ref: "#/components/schemas/WorkModeStat"
-        top_cities:
-          type: array
-          items:
-            $ref: "#/components/schemas/LocationSummary"
-
-    OverviewResponse:
-      type: object
-      required: [success, data, meta]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          $ref: "#/components/schemas/OverviewData"
-        meta:
-          $ref: "#/components/schemas/AnalyticsMeta"
-
-    CompareRoleInfo:
-      type: object
-      required: [slug, name, total_jobs_analyzed, low_sample_warning]
-      properties:
-        slug:
-          type: string
-        name:
-          type: string
-        total_jobs_analyzed:
-          type: integer
-        low_sample_warning:
-          type: boolean
-
-    ComparedSkill:
-      type: object
-      required: [skill_slug, skill_name, category, demand_percentage_a, demand_percentage_b]
-      properties:
-        skill_slug:
-          type: string
-        skill_name:
-          type: string
-        category:
-          $ref: "#/components/schemas/SkillCategory"
-        demand_percentage_a:
-          type: number
-          format: double
-        demand_percentage_b:
-          type: number
-          format: double
-
-    CompareData:
-      type: object
-      required: [top_n, role_a, role_b, shared_skills, unique_to_role_a, unique_to_role_b]
-      properties:
-        top_n:
-          type: integer
-        role_a:
-          $ref: "#/components/schemas/CompareRoleInfo"
-        role_b:
-          $ref: "#/components/schemas/CompareRoleInfo"
-        shared_skills:
-          type: array
-          items:
-            $ref: "#/components/schemas/ComparedSkill"
-        unique_to_role_a:
-          type: array
-          items:
-            $ref: "#/components/schemas/ComparedSkill"
-        unique_to_role_b:
-          type: array
-          items:
-            $ref: "#/components/schemas/ComparedSkill"
-
-    CompareResponse:
-      type: object
-      required: [success, data, meta]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          $ref: "#/components/schemas/CompareData"
-        meta:
-          $ref: "#/components/schemas/FreshnessMeta"
-
-    SkillGapRequest:
-      type: object
-      required: [role_slug, skill_slugs]
-      properties:
-        role_slug:
-          type: string
-        skill_slugs:
-          type: array
-          maxItems: 100
-          items:
-            type: string
-        levels:
-          type: array
-          items:
-            $ref: "#/components/schemas/ExperienceLevel"
-
-    SkillGapData:
-      type: object
-      required:
-        - role
-        - levels
-        - top_n
-        - match_score
-        - matched_skills
-        - missing_priority_skills
-        - other_owned_skills
-        - ignored_skill_slugs
-      properties:
-        role:
-          $ref: "#/components/schemas/RoleRef"
-        levels:
-          type: array
-          items:
-            $ref: "#/components/schemas/ExperienceLevel"
-        top_n:
-          type: integer
-        match_score:
-          type: number
-          format: double
-        matched_skills:
-          type: array
-          items:
-            $ref: "#/components/schemas/SkillDemand"
-        missing_priority_skills:
-          type: array
-          items:
-            $ref: "#/components/schemas/SkillDemand"
-        other_owned_skills:
-          type: array
-          items:
-            $ref: "#/components/schemas/SkillDemand"
-        ignored_skill_slugs:
-          type: array
-          items:
-            type: string
-
-    SkillGapResponse:
-      type: object
-      required: [success, data, meta]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          $ref: "#/components/schemas/SkillGapData"
-        meta:
-          $ref: "#/components/schemas/AnalyticsMeta"
-
-    RolesResponse:
-      type: object
-      required: [success, data, meta]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/RoleSummary"
-        meta:
-          $ref: "#/components/schemas/FreshnessMeta"
-
-    SkillsResponse:
-      type: object
-      required: [success, data]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/SkillItem"
-
-    LocationsResponse:
-      type: object
-      required: [success, data, meta]
-      properties:
-        success:
-          type: boolean
-          enum: [true]
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/LocationSummary"
-        meta:
-          $ref: "#/components/schemas/FreshnessMeta"
-
     HealthLiveData:
       type: object
-      required: [status, version]
+      required:
+        - status
+        - version
       properties:
         status:
           type: string
-          enum: [ok]
+          enum:
+            - ok
         version:
           type: string
-
     HealthLiveResponse:
       type: object
-      required: [success, data]
+      required:
+        - success
+        - data
       properties:
         success:
           type: boolean
-          enum: [true]
+          enum:
+            - true
         data:
-          $ref: "#/components/schemas/HealthLiveData"
-
+          $ref: '#/components/schemas/HealthLiveData'
     HealthReadyData:
       type: object
-      required: [status, version, db, schema_version]
+      required:
+        - status
+        - version
+        - db
+        - schema_version
       properties:
         status:
           type: string
-          enum: [ready]
+          enum:
+            - ready
         version:
           type: string
         db:
           type: string
-          enum: [ok]
+          enum:
+            - ok
         schema_version:
           type: integer
           format: int64
-
     HealthReadyResponse:
       type: object
-      required: [success, data]
+      required:
+        - success
+        - data
       properties:
         success:
           type: boolean
-          enum: [true]
+          enum:
+            - true
         data:
-          $ref: "#/components/schemas/HealthReadyData"
-
+          $ref: '#/components/schemas/HealthReadyData'
     ErrorDetail:
       type: object
-      required: [field, message]
+      required:
+        - field
+        - message
       properties:
         field:
           type: string
         message:
           type: string
-
     ErrorBody:
       type: object
-      required: [code, message, request_id]
+      required:
+        - code
+        - message
+        - request_id
       properties:
         code:
           type: string
@@ -746,16 +384,467 @@ components:
         details:
           type: array
           items:
-            $ref: "#/components/schemas/ErrorDetail"
+            $ref: '#/components/schemas/ErrorDetail'
         request_id:
           type: string
-
     ErrorResponse:
       type: object
-      required: [success, error]
+      required:
+        - success
+        - error
       properties:
         success:
           type: boolean
-          enum: [false]
+          enum:
+            - false
         error:
-          $ref: "#/components/schemas/ErrorBody"
+          $ref: '#/components/schemas/ErrorBody'
+    RoleSummary:
+      type: object
+      required:
+        - slug
+        - name
+        - display_order
+        - total_jobs
+        - total_jobs_analyzed
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        display_order:
+          type: integer
+        total_jobs:
+          type: integer
+        total_jobs_analyzed:
+          type: integer
+    FreshnessMeta:
+      type: object
+      required:
+        - data_as_of
+        - window_start
+        - window_end
+        - data_stale
+      properties:
+        data_as_of:
+          type: string
+          format: date-time
+        window_start:
+          type: string
+          format: date-time
+        window_end:
+          type: string
+          format: date-time
+        data_stale:
+          type: boolean
+    RolesResponse:
+      type: object
+      required:
+        - success
+        - data
+        - meta
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleSummary'
+        meta:
+          $ref: '#/components/schemas/FreshnessMeta'
+    SkillCategory:
+      type: string
+      enum:
+        - language
+        - framework
+        - library
+        - database
+        - cloud
+        - devops
+        - data
+        - ml
+        - design
+        - product
+        - testing
+        - tool
+        - methodology
+    SkillItem:
+      type: object
+      required:
+        - slug
+        - name
+        - category
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/SkillCategory'
+    SkillsResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillItem'
+    LocationSummary:
+      type: object
+      required:
+        - location
+        - job_count
+      properties:
+        location:
+          type: string
+        job_count:
+          type: integer
+    LocationsResponse:
+      type: object
+      required:
+        - success
+        - data
+        - meta
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationSummary'
+        meta:
+          $ref: '#/components/schemas/FreshnessMeta'
+    WorkModeFilter:
+      type: string
+      enum:
+        - WFO
+        - Hybrid
+        - Remote
+    RoleRef:
+      type: object
+      required:
+        - slug
+        - name
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+    ExperienceLevel:
+      type: string
+      enum:
+        - intern
+        - entry
+        - mid
+        - senior
+    OverviewFilters:
+      type: object
+      required:
+        - levels
+        - work_mode
+        - location
+      properties:
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExperienceLevel'
+        work_mode:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WorkModeFilter'
+        location:
+          type: string
+          nullable: true
+    RankedSkillDemand:
+      type: object
+      required:
+        - rank
+        - skill_slug
+        - skill_name
+        - category
+        - demand_count
+        - demand_percentage
+      properties:
+        rank:
+          type: integer
+        skill_slug:
+          type: string
+        skill_name:
+          type: string
+        category:
+          $ref: '#/components/schemas/SkillCategory'
+        demand_count:
+          type: integer
+        demand_percentage:
+          type: number
+          format: double
+    WorkModeBucket:
+      type: string
+      enum:
+        - WFO
+        - Hybrid
+        - Remote
+        - Unknown
+    WorkModeStat:
+      type: object
+      required:
+        - work_mode
+        - job_count
+        - percentage
+      properties:
+        work_mode:
+          $ref: '#/components/schemas/WorkModeBucket'
+        job_count:
+          type: integer
+        percentage:
+          type: number
+          format: double
+    OverviewData:
+      type: object
+      required:
+        - role
+        - filters
+        - top_skills
+        - work_mode_distribution
+        - top_cities
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleRef'
+        filters:
+          $ref: '#/components/schemas/OverviewFilters'
+        top_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/RankedSkillDemand'
+        work_mode_distribution:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkModeStat'
+        top_cities:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocationSummary'
+    AnalyticsMeta:
+      type: object
+      required:
+        - data_as_of
+        - window_start
+        - window_end
+        - data_stale
+        - total_jobs
+        - total_jobs_analyzed
+        - low_sample_warning
+      properties:
+        data_as_of:
+          type: string
+          format: date-time
+        window_start:
+          type: string
+          format: date-time
+        window_end:
+          type: string
+          format: date-time
+        data_stale:
+          type: boolean
+        total_jobs:
+          type: integer
+        total_jobs_analyzed:
+          type: integer
+        low_sample_warning:
+          type: boolean
+    OverviewResponse:
+      type: object
+      required:
+        - success
+        - data
+        - meta
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/OverviewData'
+        meta:
+          $ref: '#/components/schemas/AnalyticsMeta'
+    CompareRoleInfo:
+      type: object
+      required:
+        - slug
+        - name
+        - total_jobs_analyzed
+        - low_sample_warning
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        total_jobs_analyzed:
+          type: integer
+        low_sample_warning:
+          type: boolean
+    ComparedSkill:
+      type: object
+      required:
+        - skill_slug
+        - skill_name
+        - category
+        - demand_percentage_a
+        - demand_percentage_b
+      properties:
+        skill_slug:
+          type: string
+        skill_name:
+          type: string
+        category:
+          $ref: '#/components/schemas/SkillCategory'
+        demand_percentage_a:
+          type: number
+          format: double
+        demand_percentage_b:
+          type: number
+          format: double
+    CompareData:
+      type: object
+      required:
+        - top_n
+        - role_a
+        - role_b
+        - shared_skills
+        - unique_to_role_a
+        - unique_to_role_b
+      properties:
+        top_n:
+          type: integer
+        role_a:
+          $ref: '#/components/schemas/CompareRoleInfo'
+        role_b:
+          $ref: '#/components/schemas/CompareRoleInfo'
+        shared_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComparedSkill'
+        unique_to_role_a:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComparedSkill'
+        unique_to_role_b:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComparedSkill'
+    CompareResponse:
+      type: object
+      required:
+        - success
+        - data
+        - meta
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/CompareData'
+        meta:
+          $ref: '#/components/schemas/FreshnessMeta'
+    SkillGapRequest:
+      type: object
+      required:
+        - role_slug
+        - skill_slugs
+      properties:
+        role_slug:
+          type: string
+        skill_slugs:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExperienceLevel'
+    SkillDemand:
+      type: object
+      required:
+        - skill_slug
+        - skill_name
+        - category
+        - demand_count
+        - demand_percentage
+      properties:
+        skill_slug:
+          type: string
+        skill_name:
+          type: string
+        category:
+          $ref: '#/components/schemas/SkillCategory'
+        demand_count:
+          type: integer
+        demand_percentage:
+          type: number
+          format: double
+    SkillGapData:
+      type: object
+      required:
+        - role
+        - levels
+        - top_n
+        - match_score
+        - matched_skills
+        - missing_priority_skills
+        - other_owned_skills
+        - ignored_skill_slugs
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleRef'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExperienceLevel'
+        top_n:
+          type: integer
+        match_score:
+          type: number
+          format: double
+        matched_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillDemand'
+        missing_priority_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillDemand'
+        other_owned_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillDemand'
+        ignored_skill_slugs:
+          type: array
+          items:
+            type: string
+    SkillGapResponse:
+      type: object
+      required:
+        - success
+        - data
+        - meta
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/SkillGapData'
+        meta:
+          $ref: '#/components/schemas/AnalyticsMeta'

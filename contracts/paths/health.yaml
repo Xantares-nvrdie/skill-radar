@@ -1,0 +1,31 @@
+live:
+  get:
+    operationId: getHealthLive
+    summary: Process liveness probe (no DB call)
+    tags: [Health]
+    responses:
+      "200":
+        description: Process is alive
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/health.yaml#/HealthLiveResponse
+
+ready:
+  get:
+    operationId: getHealthReady
+    summary: Readiness probe (DB connectivity and schema version)
+    tags: [Health]
+    responses:
+      "200":
+        description: Ready to serve traffic
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/health.yaml#/HealthReadyResponse
+      "503":
+        description: Database unreachable or schema mismatch
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse

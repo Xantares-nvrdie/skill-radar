@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: SkillRadar API
+  version: 0.2.0
+  description: >-
+    Wire-format source of truth for SkillRadar (SRS §6).
+    Edit files under contracts/paths/ and contracts/schemas/, then run `make gen`
+    to bundle contracts/openapi.yaml and regenerate Go & TypeScript types.
+servers:
+  - url: /api
+    description: Same-origin API via Next.js proxy
+
+paths:
+  # Health
+  /health/live:
+    $ref: ./paths/health.yaml#/live
+  /health/ready:
+    $ref: ./paths/health.yaml#/ready
+
+  # Reference
+  /roles:
+    $ref: ./paths/reference.yaml#/roles
+  /skills:
+    $ref: ./paths/reference.yaml#/skills
+  /locations:
+    $ref: ./paths/reference.yaml#/locations
+
+  # Analytics & Analyzer
+  /analytics/overview:
+    $ref: ./paths/analytics.yaml#/overview
+  /analytics/compare:
+    $ref: ./paths/analytics.yaml#/compare
+  /analyzer/skill-gap:
+    $ref: ./paths/analyzer.yaml#/skillGap

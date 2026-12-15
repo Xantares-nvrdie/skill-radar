@@ -1,0 +1,65 @@
+RoleSummary:
+  type: object
+  required: [slug, name, display_order, total_jobs, total_jobs_analyzed]
+  properties:
+    slug:
+      type: string
+    name:
+      type: string
+    display_order:
+      type: integer
+    total_jobs:
+      type: integer
+    total_jobs_analyzed:
+      type: integer
+
+SkillItem:
+  type: object
+  required: [slug, name, category]
+  properties:
+    slug:
+      type: string
+    name:
+      type: string
+    category:
+      $ref: ./common.yaml#/SkillCategory
+
+RolesResponse:
+  type: object
+  required: [success, data, meta]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      type: array
+      items:
+        $ref: "#/RoleSummary"
+    meta:
+      $ref: ./common.yaml#/FreshnessMeta
+
+SkillsResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      type: array
+      items:
+        $ref: "#/SkillItem"
+
+LocationsResponse:
+  type: object
+  required: [success, data, meta]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      type: array
+      items:
+        $ref: ./common.yaml#/LocationSummary
+    meta:
+      $ref: ./common.yaml#/FreshnessMeta

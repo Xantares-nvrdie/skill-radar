@@ -1,0 +1,45 @@
+HealthLiveData:
+  type: object
+  required: [status, version]
+  properties:
+    status:
+      type: string
+      enum: [ok]
+    version:
+      type: string
+
+HealthLiveResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/HealthLiveData"
+
+HealthReadyData:
+  type: object
+  required: [status, version, db, schema_version]
+  properties:
+    status:
+      type: string
+      enum: [ready]
+    version:
+      type: string
+    db:
+      type: string
+      enum: [ok]
+    schema_version:
+      type: integer
+      format: int64
+
+HealthReadyResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/HealthReadyData"

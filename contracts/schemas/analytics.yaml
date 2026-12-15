@@ -1,0 +1,143 @@
+RankedSkillDemand:
+  type: object
+  required: [rank, skill_slug, skill_name, category, demand_count, demand_percentage]
+  properties:
+    rank:
+      type: integer
+    skill_slug:
+      type: string
+    skill_name:
+      type: string
+    category:
+      $ref: ./common.yaml#/SkillCategory
+    demand_count:
+      type: integer
+    demand_percentage:
+      type: number
+      format: double
+
+WorkModeStat:
+  type: object
+  required: [work_mode, job_count, percentage]
+  properties:
+    work_mode:
+      $ref: ./common.yaml#/WorkModeBucket
+    job_count:
+      type: integer
+    percentage:
+      type: number
+      format: double
+
+OverviewFilters:
+  type: object
+  required: [levels, work_mode, location]
+  properties:
+    levels:
+      type: array
+      items:
+        $ref: ./common.yaml#/ExperienceLevel
+    work_mode:
+      nullable: true
+      allOf:
+        - $ref: ./common.yaml#/WorkModeFilter
+    location:
+      type: string
+      nullable: true
+
+OverviewData:
+  type: object
+  required: [role, filters, top_skills, work_mode_distribution, top_cities]
+  properties:
+    role:
+      $ref: ./common.yaml#/RoleRef
+    filters:
+      $ref: "#/OverviewFilters"
+    top_skills:
+      type: array
+      items:
+        $ref: "#/RankedSkillDemand"
+    work_mode_distribution:
+      type: array
+      items:
+        $ref: "#/WorkModeStat"
+    top_cities:
+      type: array
+      items:
+        $ref: ./common.yaml#/LocationSummary
+
+OverviewResponse:
+  type: object
+  required: [success, data, meta]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/OverviewData"
+    meta:
+      $ref: ./common.yaml#/AnalyticsMeta
+
+CompareRoleInfo:
+  type: object
+  required: [slug, name, total_jobs_analyzed, low_sample_warning]
+  properties:
+    slug:
+      type: string
+    name:
+      type: string
+    total_jobs_analyzed:
+      type: integer
+    low_sample_warning:
+      type: boolean
+
+ComparedSkill:
+  type: object
+  required: [skill_slug, skill_name, category, demand_percentage_a, demand_percentage_b]
+  properties:
+    skill_slug:
+      type: string
+    skill_name:
+      type: string
+    category:
+      $ref: ./common.yaml#/SkillCategory
+    demand_percentage_a:
+      type: number
+      format: double
+    demand_percentage_b:
+      type: number
+      format: double
+
+CompareData:
+  type: object
+  required: [top_n, role_a, role_b, shared_skills, unique_to_role_a, unique_to_role_b]
+  properties:
+    top_n:
+      type: integer
+    role_a:
+      $ref: "#/CompareRoleInfo"
+    role_b:
+      $ref: "#/CompareRoleInfo"
+    shared_skills:
+      type: array
+      items:
+        $ref: "#/ComparedSkill"
+    unique_to_role_a:
+      type: array
+      items:
+        $ref: "#/ComparedSkill"
+    unique_to_role_b:
+      type: array
+      items:
+        $ref: "#/ComparedSkill"
+
+CompareResponse:
+  type: object
+  required: [success, data, meta]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/CompareData"
+    meta:
+      $ref: ./common.yaml#/FreshnessMeta

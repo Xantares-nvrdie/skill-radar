@@ -1,0 +1,30 @@
+skillGap:
+  post:
+    operationId: postAnalyzerSkillGap
+    summary: Compute stateless Weighted Match Score against Top 15 role skills (FR-07..11)
+    tags: [Analyzer]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/analyzer.yaml#/SkillGapRequest
+    responses:
+      "200":
+        description: Weighted match score and priority skill gap breakdown
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/analyzer.yaml#/SkillGapResponse
+      "400":
+        description: Invalid JSON or validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown or inactive role slug
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse

@@ -1,0 +1,67 @@
+SkillGapRequest:
+  type: object
+  required: [role_slug, skill_slugs]
+  properties:
+    role_slug:
+      type: string
+    skill_slugs:
+      type: array
+      maxItems: 100
+      items:
+        type: string
+    levels:
+      type: array
+      items:
+        $ref: ./common.yaml#/ExperienceLevel
+
+SkillGapData:
+  type: object
+  required:
+    - role
+    - levels
+    - top_n
+    - match_score
+    - matched_skills
+    - missing_priority_skills
+    - other_owned_skills
+    - ignored_skill_slugs
+  properties:
+    role:
+      $ref: ./common.yaml#/RoleRef
+    levels:
+      type: array
+      items:
+        $ref: ./common.yaml#/ExperienceLevel
+    top_n:
+      type: integer
+    match_score:
+      type: number
+      format: double
+    matched_skills:
+      type: array
+      items:
+        $ref: ./common.yaml#/SkillDemand
+    missing_priority_skills:
+      type: array
+      items:
+        $ref: ./common.yaml#/SkillDemand
+    other_owned_skills:
+      type: array
+      items:
+        $ref: ./common.yaml#/SkillDemand
+    ignored_skill_slugs:
+      type: array
+      items:
+        type: string
+
+SkillGapResponse:
+  type: object
+  required: [success, data, meta]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/SkillGapData"
+    meta:
+      $ref: ./common.yaml#/AnalyticsMeta

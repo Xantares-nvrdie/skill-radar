@@ -44,6 +44,8 @@ jobs:
 
       - name: Codegen drift
         run: |
+          bun run bundle:api
+          git diff --exit-code -- ../../contracts/openapi.yaml
           bun run gen:api
           git diff --exit-code -- src/types/api.gen.ts
 

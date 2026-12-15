@@ -36,7 +36,8 @@ web: ## Run Next.js on :3000 (proxies /api to :8080)
 etl: ## Run an ETL command, e.g. make etl CMD="validate-taxonomy"
 	cd pipeline && ETL_DATABASE_URL="$(ETL_DATABASE_URL)" .venv/bin/python -m skillradar_etl $(CMD)
 
-gen: ## Regenerate Go + TS code from contracts/openapi.yaml
+gen: ## Bundle modular contracts and regenerate Go + TS code
+	cd apps/web && bun run bundle:api
 	cd apps/api && go tool oapi-codegen -config internal/api/oapi-codegen.yaml ../../contracts/openapi.yaml
 	cd apps/web && bun run gen:api
 

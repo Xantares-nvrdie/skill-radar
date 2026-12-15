@@ -1,0 +1,106 @@
+overview:
+  get:
+    operationId: getAnalyticsOverview
+    summary: Skill Demand Dashboard overview for a role and optional filters (FR-01..04)
+    tags: [Analytics]
+    parameters:
+      - name: role
+        in: query
+        required: true
+        description: Target role slug (e.g. swe).
+        schema:
+          type: string
+      - name: level
+        in: query
+        required: false
+        description: Comma-separated subset of intern,entry,mid,senior.
+        example: intern,entry
+        schema:
+          type: string
+      - name: work_mode
+        in: query
+        required: false
+        description: Filter by work mode (WFO, Hybrid, Remote).
+        schema:
+          $ref: ../schemas/common.yaml#/WorkModeFilter
+      - name: location
+        in: query
+        required: false
+        description: Filter by canonical city name (1-100 chars).
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: limit
+        in: query
+        required: false
+        description: Number of top skills to return (5-50, default 15).
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 50
+          default: 15
+    responses:
+      "200":
+        description: Role skill demand overview and macro metrics
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/analytics.yaml#/OverviewResponse
+      "400":
+        description: Invalid query parameters
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown or inactive role slug
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+compare:
+  get:
+    operationId: getAnalyticsCompare
+    summary: Compare Top 20 skills between two distinct roles (FR-12..14)
+    tags: [Analytics]
+    parameters:
+      - name: role_a
+        in: query
+        required: true
+        description: First role slug.
+        schema:
+          type: string
+      - name: role_b
+        in: query
+        required: true
+        description: Second role slug (must differ from role_a).
+        schema:
+          type: string
+      - name: level
+        in: query
+        required: false
+        description: Optional comma-separated subset of intern,entry,mid,senior applied to both roles.
+        example: intern,entry
+        schema:
+          type: string
+    responses:
+      "200":
+        description: Shared and role-specific skills across both roles
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/analytics.yaml#/CompareResponse
+      "400":
+        description: Invalid parameters or identical roles (SAME_ROLE)
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown or inactive role slug
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
