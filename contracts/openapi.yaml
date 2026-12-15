@@ -2,7 +2,7 @@
 openapi: 3.0.3
 info:
   title: SkillRadar API
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Wire-format source of truth for SkillRadar (SRS §6). Edit files under
     contracts/paths/ and contracts/schemas/, then run `make gen` to bundle
@@ -10,278 +10,12 @@ info:
 servers:
   - url: /api
     description: Same-origin API via Next.js proxy
-paths:
-  /health/live:
-    get:
-      operationId: getHealthLive
-      summary: Process liveness probe (no DB call)
-      tags:
-        - Health
-      responses:
-        '200':
-          description: Process is alive
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthLiveResponse'
-  /health/ready:
-    get:
-      operationId: getHealthReady
-      summary: Readiness probe (DB connectivity and schema version)
-      tags:
-        - Health
-      responses:
-        '200':
-          description: Ready to serve traffic
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HealthReadyResponse'
-        '503':
-          description: Database unreachable or schema mismatch
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /roles:
-    get:
-      operationId: getRoles
-      summary: List active roles and 90-day job counts (FR-15)
-      tags:
-        - Reference
-      responses:
-        '200':
-          description: Active roles ordered by display_order
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RolesResponse'
-        '503':
-          description: Database unavailable
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /skills:
-    get:
-      operationId: getSkills
-      summary: List or search active canonical skills (FR-16)
-      tags:
-        - Reference
-      parameters:
-        - name: q
-          in: query
-          required: false
-          description: >-
-            Case-insensitive substring match on slug, name, or alias (1-50
-            chars, max 20 results).
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 50
-        - name: category
-          in: query
-          required: false
-          description: Filter by canonical skill category.
-          schema:
-            $ref: '#/components/schemas/SkillCategory'
-      responses:
-        '200':
-          description: Matching active skills
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SkillsResponse'
-        '400':
-          description: Invalid query parameters
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /locations:
-    get:
-      operationId: getLocations
-      summary: List canonical cities with job counts in the active window (FR-17)
-      tags:
-        - Reference
-      parameters:
-        - name: role
-          in: query
-          required: false
-          description: Optional role slug to scope counts.
-          schema:
-            type: string
-        - name: level
-          in: query
-          required: false
-          description: Optional comma-separated subset of intern,entry,mid,senior.
-          example: intern,entry
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Canonical locations sorted by job_count DESC
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LocationsResponse'
-        '400':
-          description: Invalid query parameters
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Unknown or inactive role slug
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /analytics/overview:
-    get:
-      operationId: getAnalyticsOverview
-      summary: >-
-        Skill Demand Dashboard overview for a role and optional filters
-        (FR-01..04)
-      tags:
-        - Analytics
-      parameters:
-        - name: role
-          in: query
-          required: true
-          description: Target role slug (e.g. swe).
-          schema:
-            type: string
-        - name: level
-          in: query
-          required: false
-          description: Comma-separated subset of intern,entry,mid,senior.
-          example: intern,entry
-          schema:
-            type: string
-        - name: work_mode
-          in: query
-          required: false
-          description: Filter by work mode (WFO, Hybrid, Remote).
-          schema:
-            $ref: '#/components/schemas/WorkModeFilter'
-        - name: location
-          in: query
-          required: false
-          description: Filter by canonical city name (1-100 chars).
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 100
-        - name: limit
-          in: query
-          required: false
-          description: Number of top skills to return (5-50, default 15).
-          schema:
-            type: integer
-            minimum: 5
-            maximum: 50
-            default: 15
-      responses:
-        '200':
-          description: Role skill demand overview and macro metrics
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OverviewResponse'
-        '400':
-          description: Invalid query parameters
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Unknown or inactive role slug
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /analytics/compare:
-    get:
-      operationId: getAnalyticsCompare
-      summary: Compare Top 20 skills between two distinct roles (FR-12..14)
-      tags:
-        - Analytics
-      parameters:
-        - name: role_a
-          in: query
-          required: true
-          description: First role slug.
-          schema:
-            type: string
-        - name: role_b
-          in: query
-          required: true
-          description: Second role slug (must differ from role_a).
-          schema:
-            type: string
-        - name: level
-          in: query
-          required: false
-          description: >-
-            Optional comma-separated subset of intern,entry,mid,senior applied
-            to both roles.
-          example: intern,entry
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Shared and role-specific skills across both roles
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CompareResponse'
-        '400':
-          description: Invalid parameters or identical roles (SAME_ROLE)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Unknown or inactive role slug
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-  /analyzer/skill-gap:
-    post:
-      operationId: postAnalyzerSkillGap
-      summary: >-
-        Compute stateless Weighted Match Score against Top 15 role skills
-        (FR-07..11)
-      tags:
-        - Analyzer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SkillGapRequest'
-      responses:
-        '200':
-          description: Weighted match score and priority skill gap breakdown
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SkillGapResponse'
-        '400':
-          description: Invalid JSON or validation failure
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Unknown or inactive role slug
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     HealthLiveData:
       type: object
@@ -848,3 +582,1062 @@ components:
           $ref: '#/components/schemas/SkillGapData'
         meta:
           $ref: '#/components/schemas/AnalyticsMeta'
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - full_name
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+    UserProfile:
+      type: object
+      required:
+        - id
+        - email
+        - full_name
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    AuthSessionData:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - user
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          enum:
+            - Bearer
+        expires_in:
+          type: integer
+        user:
+          $ref: '#/components/schemas/UserProfile'
+    AuthSessionResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/AuthSessionData'
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+    MeData:
+      type: object
+      required:
+        - user
+        - skills
+      properties:
+        user:
+          $ref: '#/components/schemas/UserProfile'
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillItem'
+    MeResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/MeData'
+    UpdateProfileRequest:
+      type: object
+      required:
+        - full_name
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+    UpdateProfileResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/UserProfile'
+    ChangePasswordRequest:
+      type: object
+      required:
+        - current_password
+        - new_password
+      properties:
+        current_password:
+          type: string
+          minLength: 1
+          maxLength: 72
+        new_password:
+          type: string
+          minLength: 8
+          maxLength: 72
+    DeleteAccountRequest:
+      type: object
+      required:
+        - password
+      properties:
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+    UpdateSkillsRequest:
+      type: object
+      required:
+        - skill_slugs
+      properties:
+        skill_slugs:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+    UpdateSkillsData:
+      type: object
+      required:
+        - skills
+        - ignored_skill_slugs
+      properties:
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillItem'
+        ignored_skill_slugs:
+          type: array
+          items:
+            type: string
+    UpdateSkillsResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/UpdateSkillsData'
+    BookmarkItem:
+      type: object
+      required:
+        - role_slug
+        - role_name
+        - total_jobs
+        - total_jobs_analyzed
+        - created_at
+      properties:
+        role_slug:
+          type: string
+        role_name:
+          type: string
+        total_jobs:
+          type: integer
+        total_jobs_analyzed:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+    BookmarksResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookmarkItem'
+    HistoryItem:
+      type: object
+      required:
+        - id
+        - role
+        - levels
+        - top_n
+        - match_score
+        - input_skill_slugs
+        - matched_skills
+        - missing_priority_skills
+        - data_as_of
+        - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        role:
+          $ref: '#/components/schemas/RoleRef'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExperienceLevel'
+        top_n:
+          type: integer
+        match_score:
+          type: number
+          format: double
+        input_skill_slugs:
+          type: array
+          items:
+            type: string
+        matched_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillDemand'
+        missing_priority_skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillDemand'
+        data_as_of:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    PaginationMeta:
+      type: object
+      required:
+        - total
+        - limit
+        - offset
+      properties:
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+    HistoryListResponse:
+      type: object
+      required:
+        - success
+        - data
+        - meta
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryItem'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+    HistoryCreateResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: '#/components/schemas/HistoryItem'
+paths:
+  /health/live:
+    get:
+      operationId: getHealthLive
+      summary: Process liveness probe (no DB call)
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthLiveResponse'
+  /health/ready:
+    get:
+      operationId: getHealthReady
+      summary: Readiness probe (DB connectivity and schema version)
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Ready to serve traffic
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReadyResponse'
+        '503':
+          description: Database unreachable or schema mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /roles:
+    get:
+      operationId: getRoles
+      summary: List active roles and 90-day job counts (FR-15)
+      tags:
+        - Reference
+      responses:
+        '200':
+          description: Active roles ordered by display_order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolesResponse'
+        '503':
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /skills:
+    get:
+      operationId: getSkills
+      summary: List or search active canonical skills (FR-16)
+      tags:
+        - Reference
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: >-
+            Case-insensitive substring match on slug, name, or alias (1-50
+            chars, max 20 results).
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+        - name: category
+          in: query
+          required: false
+          description: Filter by canonical skill category.
+          schema:
+            $ref: '#/components/schemas/SkillCategory'
+      responses:
+        '200':
+          description: Matching active skills
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillsResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /locations:
+    get:
+      operationId: getLocations
+      summary: List canonical cities with job counts in the active window (FR-17)
+      tags:
+        - Reference
+      parameters:
+        - name: role
+          in: query
+          required: false
+          description: Optional role slug to scope counts.
+          schema:
+            type: string
+        - name: level
+          in: query
+          required: false
+          description: Optional comma-separated subset of intern,entry,mid,senior.
+          example: intern,entry
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Canonical locations sorted by job_count DESC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocationsResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown or inactive role slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      summary: >-
+        Skill Demand Dashboard overview for a role and optional filters
+        (FR-01..04)
+      tags:
+        - Analytics
+      parameters:
+        - name: role
+          in: query
+          required: true
+          description: Target role slug (e.g. swe).
+          schema:
+            type: string
+        - name: level
+          in: query
+          required: false
+          description: Comma-separated subset of intern,entry,mid,senior.
+          example: intern,entry
+          schema:
+            type: string
+        - name: work_mode
+          in: query
+          required: false
+          description: Filter by work mode (WFO, Hybrid, Remote).
+          schema:
+            $ref: '#/components/schemas/WorkModeFilter'
+        - name: location
+          in: query
+          required: false
+          description: Filter by canonical city name (1-100 chars).
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: limit
+          in: query
+          required: false
+          description: Number of top skills to return (5-50, default 15).
+          schema:
+            type: integer
+            minimum: 5
+            maximum: 50
+            default: 15
+      responses:
+        '200':
+          description: Role skill demand overview and macro metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown or inactive role slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /analytics/compare:
+    get:
+      operationId: getAnalyticsCompare
+      summary: Compare Top 20 skills between two distinct roles (FR-12..14)
+      tags:
+        - Analytics
+      parameters:
+        - name: role_a
+          in: query
+          required: true
+          description: First role slug.
+          schema:
+            type: string
+        - name: role_b
+          in: query
+          required: true
+          description: Second role slug (must differ from role_a).
+          schema:
+            type: string
+        - name: level
+          in: query
+          required: false
+          description: >-
+            Optional comma-separated subset of intern,entry,mid,senior applied
+            to both roles.
+          example: intern,entry
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Shared and role-specific skills across both roles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompareResponse'
+        '400':
+          description: Invalid parameters or identical roles (SAME_ROLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown or inactive role slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /analyzer/skill-gap:
+    post:
+      operationId: postAnalyzerSkillGap
+      summary: >-
+        Compute stateless Weighted Match Score against Top 15 role skills
+        (FR-07..11)
+      tags:
+        - Analyzer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillGapRequest'
+      responses:
+        '200':
+          description: Weighted match score and priority skill gap breakdown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillGapResponse'
+        '400':
+          description: Invalid JSON or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown or inactive role slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/register:
+    post:
+      operationId: postAuthRegister
+      summary: Register a new user account and issue a session (FR-19)
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created and session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '400':
+          description: Invalid JSON or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Disallowed Origin header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/login:
+    post:
+      operationId: postAuthLogin
+      summary: Authenticate with email/password and issue a session (FR-20)
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '400':
+          description: Invalid JSON or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Disallowed Origin header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or per-email login throttle exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/refresh:
+    post:
+      operationId: postAuthRefresh
+      summary: Rotate refresh cookie and issue a new access token (FR-22)
+      tags:
+        - Auth
+      responses:
+        '200':
+          description: Rotated session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '401':
+          description: Invalid, expired, rotated, or reused refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Disallowed Origin header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/logout:
+    post:
+      operationId: postAuthLogout
+      summary: Revoke current refresh token family and clear session cookies (FR-23)
+      tags:
+        - Auth
+      responses:
+        '204':
+          description: Logged out (idempotent)
+        '403':
+          description: Disallowed Origin header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me:
+    get:
+      operationId: getMe
+      summary: Get current user profile and saved skills (FR-25)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user profile and active saved skills
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      operationId: patchMe
+      summary: Update current user profile full_name (FR-25)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateProfileResponse'
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/password:
+    put:
+      operationId: putMePassword
+      summary: >-
+        Change password, revoke all existing sessions, and issue a new session
+        (FR-26)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password changed and fresh session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized or wrong current_password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/delete:
+    post:
+      operationId: postMeDelete
+      summary: Permanently delete account and all user data (FR-27)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      responses:
+        '204':
+          description: Account deleted and cookies cleared
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized or wrong password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/skills:
+    put:
+      operationId: putMeSkills
+      summary: Replace saved personal skill list (FR-28)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSkillsRequest'
+      responses:
+        '200':
+          description: Saved skills replaced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateSkillsResponse'
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/bookmarks:
+    get:
+      operationId: getMeBookmarks
+      summary: List bookmarked roles with current job counts (FR-29)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Bookmarked roles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookmarksResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/bookmarks/{role_slug}:
+    put:
+      operationId: putMeBookmark
+      summary: Bookmark a role (idempotent) (FR-29)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Role bookmarked
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown or inactive role slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      operationId: deleteMeBookmark
+      summary: Remove a role bookmark (idempotent) (FR-29)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role_slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Bookmark removed
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/history:
+    get:
+      operationId: getMeHistory
+      summary: List saved Skill Gap analysis snapshots newest-first (FR-30)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role
+          in: query
+          required: false
+          description: Optional role slug filter.
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000
+            default: 0
+      responses:
+        '200':
+          description: Paginated analysis history snapshots
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryListResponse'
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown role slug filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      operationId: postMeHistory
+      summary: >-
+        Run server-side Skill Gap Analyzer and save snapshot (cap 100 per user)
+        (FR-30)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillGapRequest'
+      responses:
+        '201':
+          description: Snapshot computed and saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryCreateResponse'
+        '400':
+          description: Invalid JSON or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown or inactive role slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /me/history/{id}:
+    delete:
+      operationId: deleteMeHistoryItem
+      summary: Delete a specific saved history snapshot owned by the user (FR-30)
+      tags:
+        - Workspace
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: History entry deleted
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: History entry not found or not owned by user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

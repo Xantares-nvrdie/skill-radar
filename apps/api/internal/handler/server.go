@@ -21,11 +21,14 @@ const publicCacheControl = "public, max-age=60, stale-while-revalidate=300"
 
 // Server implements api.ServerInterface generated from contracts/openapi.yaml.
 type Server struct {
-	pool      *pgxpool.Pool
-	version   string
-	analytics *service.AnalyticsService
-	analyzer  *service.AnalyzerService
-	compare   *service.CompareService
+	pool         *pgxpool.Pool
+	version      string
+	cookieSecure bool
+	analytics    *service.AnalyticsService
+	analyzer     *service.AnalyzerService
+	compare      *service.CompareService
+	auth         *service.AuthService
+	user         *service.UserService
 }
 
 var _ api.ServerInterface = (*Server)(nil)
@@ -33,16 +36,22 @@ var _ api.ServerInterface = (*Server)(nil)
 func NewServer(
 	pool *pgxpool.Pool,
 	version string,
+	cookieSecure bool,
 	analytics *service.AnalyticsService,
 	analyzer *service.AnalyzerService,
 	compare *service.CompareService,
+	auth *service.AuthService,
+	user *service.UserService,
 ) *Server {
 	return &Server{
-		pool:      pool,
-		version:   version,
-		analytics: analytics,
-		analyzer:  analyzer,
-		compare:   compare,
+		pool:         pool,
+		version:      version,
+		cookieSecure: cookieSecure,
+		analytics:    analytics,
+		analyzer:     analyzer,
+		compare:      compare,
+		auth:         auth,
+		user:         user,
 	}
 }
 
@@ -170,19 +179,7 @@ func (s *Server) PostAnalyzerSkillGap(c *gin.Context) {
 		SkillSlugs *[]string `json:"skill_slugs"`
 		Levels     []string  `json:"levels"`
 	}
-
-	dec := json.NewDecoder(c.Request.Body)
-	if err := dec.Decode(&req); err != nil {
-		var maxBytesErr *http.MaxBytesError
-		if errors.As(err, &maxBytesErr) {
-			WriteError(c, http.StatusRequestEntityTooLarge, api.PAYLOADTOOLARGE, "Request body exceeds 64 KB limit", nil)
-			return
-		}
-		if errors.Is(err, io.EOF) {
-			WriteError(c, http.StatusBadRequest, api.INVALIDJSON, "Request body is required", nil)
-			return
-		}
-		WriteError(c, http.StatusBadRequest, api.INVALIDJSON, "Invalid JSON payload", nil)
+	if !decodeJSONBody(c, &req) {
 		return
 	}
 
@@ -208,6 +205,24 @@ func (s *Server) PostAnalyzerSkillGap(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, resp)
+}
+
+func decodeJSONBody(c *gin.Context, dst any) bool {
+	dec := json.NewDecoder(c.Request.Body)
+	if err := dec.Decode(dst); err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			WriteError(c, http.StatusRequestEntityTooLarge, api.PAYLOADTOOLARGE, "Request body exceeds 64 KB limit", nil)
+			return false
+		}
+		if errors.Is(err, io.EOF) {
+			WriteError(c, http.StatusBadRequest, api.INVALIDJSON, "Request body is required", nil)
+			return false
+		}
+		WriteError(c, http.StatusBadRequest, api.INVALIDJSON, "Invalid JSON payload", nil)
+		return false
+	}
+	return true
 }
 
 func splitCSVParam(raw *string) []string {

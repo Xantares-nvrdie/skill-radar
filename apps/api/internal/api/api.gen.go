@@ -17,7 +17,53 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/gin-gonic/gin"
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// Defines values for AuthSessionDataTokenType.
+const (
+	Bearer AuthSessionDataTokenType = "Bearer"
+)
+
+// Valid indicates whether the value is a known member of the AuthSessionDataTokenType enum.
+func (e AuthSessionDataTokenType) Valid() bool {
+	switch e {
+	case Bearer:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AuthSessionResponseSuccess.
+const (
+	AuthSessionResponseSuccessTrue AuthSessionResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the AuthSessionResponseSuccess enum.
+func (e AuthSessionResponseSuccess) Valid() bool {
+	switch e {
+	case AuthSessionResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookmarksResponseSuccess.
+const (
+	BookmarksResponseSuccessTrue BookmarksResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the BookmarksResponseSuccess enum.
+func (e BookmarksResponseSuccess) Valid() bool {
+	switch e {
+	case BookmarksResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for CompareResponseSuccess.
 const (
@@ -217,6 +263,36 @@ func (e HealthReadyResponseSuccess) Valid() bool {
 	}
 }
 
+// Defines values for HistoryCreateResponseSuccess.
+const (
+	HistoryCreateResponseSuccessTrue HistoryCreateResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the HistoryCreateResponseSuccess enum.
+func (e HistoryCreateResponseSuccess) Valid() bool {
+	switch e {
+	case HistoryCreateResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HistoryListResponseSuccess.
+const (
+	HistoryListResponseSuccessTrue HistoryListResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the HistoryListResponseSuccess enum.
+func (e HistoryListResponseSuccess) Valid() bool {
+	switch e {
+	case HistoryListResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LocationsResponseSuccess.
 const (
 	LocationsResponseSuccessTrue LocationsResponseSuccess = true
@@ -226,6 +302,21 @@ const (
 func (e LocationsResponseSuccess) Valid() bool {
 	switch e {
 	case LocationsResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MeResponseSuccess.
+const (
+	MeResponseSuccessTrue MeResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the MeResponseSuccess enum.
+func (e MeResponseSuccess) Valid() bool {
+	switch e {
+	case MeResponseSuccessTrue:
 		return true
 	default:
 		return false
@@ -343,6 +434,36 @@ func (e SkillsResponseSuccess) Valid() bool {
 	}
 }
 
+// Defines values for UpdateProfileResponseSuccess.
+const (
+	UpdateProfileResponseSuccessTrue UpdateProfileResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the UpdateProfileResponseSuccess enum.
+func (e UpdateProfileResponseSuccess) Valid() bool {
+	switch e {
+	case UpdateProfileResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateSkillsResponseSuccess.
+const (
+	UpdateSkillsResponseSuccessTrue UpdateSkillsResponseSuccess = true
+)
+
+// Valid indicates whether the value is a known member of the UpdateSkillsResponseSuccess enum.
+func (e UpdateSkillsResponseSuccess) Valid() bool {
+	switch e {
+	case UpdateSkillsResponseSuccessTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkModeBucket.
 const (
 	WorkModeBucketHybrid  WorkModeBucket = "Hybrid"
@@ -399,6 +520,50 @@ type AnalyticsMeta struct {
 	WindowStart       time.Time `json:"window_start"`
 }
 
+// AuthSessionData defines model for AuthSessionData.
+type AuthSessionData struct {
+	AccessToken string                   `json:"access_token"`
+	ExpiresIn   int                      `json:"expires_in"`
+	TokenType   AuthSessionDataTokenType `json:"token_type"`
+	User        UserProfile              `json:"user"`
+}
+
+// AuthSessionDataTokenType defines model for AuthSessionData.TokenType.
+type AuthSessionDataTokenType string
+
+// AuthSessionResponse defines model for AuthSessionResponse.
+type AuthSessionResponse struct {
+	Data    AuthSessionData            `json:"data"`
+	Success AuthSessionResponseSuccess `json:"success"`
+}
+
+// AuthSessionResponseSuccess defines model for AuthSessionResponse.Success.
+type AuthSessionResponseSuccess bool
+
+// BookmarkItem defines model for BookmarkItem.
+type BookmarkItem struct {
+	CreatedAt         time.Time `json:"created_at"`
+	RoleName          string    `json:"role_name"`
+	RoleSlug          string    `json:"role_slug"`
+	TotalJobs         int       `json:"total_jobs"`
+	TotalJobsAnalyzed int       `json:"total_jobs_analyzed"`
+}
+
+// BookmarksResponse defines model for BookmarksResponse.
+type BookmarksResponse struct {
+	Data    []BookmarkItem           `json:"data"`
+	Success BookmarksResponseSuccess `json:"success"`
+}
+
+// BookmarksResponseSuccess defines model for BookmarksResponse.Success.
+type BookmarksResponseSuccess bool
+
+// ChangePasswordRequest defines model for ChangePasswordRequest.
+type ChangePasswordRequest struct {
+	CurrentPassword string `json:"current_password"`
+	NewPassword     string `json:"new_password"`
+}
+
 // CompareData defines model for CompareData.
 type CompareData struct {
 	RoleA         CompareRoleInfo `json:"role_a"`
@@ -434,6 +599,11 @@ type ComparedSkill struct {
 	DemandPercentageB float64       `json:"demand_percentage_b"`
 	SkillName         string        `json:"skill_name"`
 	SkillSlug         string        `json:"skill_slug"`
+}
+
+// DeleteAccountRequest defines model for DeleteAccountRequest.
+type DeleteAccountRequest struct {
+	Password string `json:"password"`
 }
 
 // ErrorBody defines model for ErrorBody.
@@ -514,6 +684,39 @@ type HealthReadyResponse struct {
 // HealthReadyResponseSuccess defines model for HealthReadyResponse.Success.
 type HealthReadyResponseSuccess bool
 
+// HistoryCreateResponse defines model for HistoryCreateResponse.
+type HistoryCreateResponse struct {
+	Data    HistoryItem                  `json:"data"`
+	Success HistoryCreateResponseSuccess `json:"success"`
+}
+
+// HistoryCreateResponseSuccess defines model for HistoryCreateResponse.Success.
+type HistoryCreateResponseSuccess bool
+
+// HistoryItem defines model for HistoryItem.
+type HistoryItem struct {
+	CreatedAt             time.Time         `json:"created_at"`
+	DataAsOf              time.Time         `json:"data_as_of"`
+	Id                    int64             `json:"id"`
+	InputSkillSlugs       []string          `json:"input_skill_slugs"`
+	Levels                []ExperienceLevel `json:"levels"`
+	MatchScore            float64           `json:"match_score"`
+	MatchedSkills         []SkillDemand     `json:"matched_skills"`
+	MissingPrioritySkills []SkillDemand     `json:"missing_priority_skills"`
+	Role                  RoleRef           `json:"role"`
+	TopN                  int               `json:"top_n"`
+}
+
+// HistoryListResponse defines model for HistoryListResponse.
+type HistoryListResponse struct {
+	Data    []HistoryItem              `json:"data"`
+	Meta    PaginationMeta             `json:"meta"`
+	Success HistoryListResponseSuccess `json:"success"`
+}
+
+// HistoryListResponseSuccess defines model for HistoryListResponse.Success.
+type HistoryListResponseSuccess bool
+
 // LocationSummary defines model for LocationSummary.
 type LocationSummary struct {
 	JobCount int    `json:"job_count"`
@@ -529,6 +732,27 @@ type LocationsResponse struct {
 
 // LocationsResponseSuccess defines model for LocationsResponse.Success.
 type LocationsResponseSuccess bool
+
+// LoginRequest defines model for LoginRequest.
+type LoginRequest struct {
+	Email    openapi_types.Email `json:"email"`
+	Password string              `json:"password"`
+}
+
+// MeData defines model for MeData.
+type MeData struct {
+	Skills []SkillItem `json:"skills"`
+	User   UserProfile `json:"user"`
+}
+
+// MeResponse defines model for MeResponse.
+type MeResponse struct {
+	Data    MeData            `json:"data"`
+	Success MeResponseSuccess `json:"success"`
+}
+
+// MeResponseSuccess defines model for MeResponse.Success.
+type MeResponseSuccess bool
 
 // OverviewData defines model for OverviewData.
 type OverviewData struct {
@@ -556,6 +780,13 @@ type OverviewResponse struct {
 // OverviewResponseSuccess defines model for OverviewResponse.Success.
 type OverviewResponseSuccess bool
 
+// PaginationMeta defines model for PaginationMeta.
+type PaginationMeta struct {
+	Limit  int `json:"limit"`
+	Offset int `json:"offset"`
+	Total  int `json:"total"`
+}
+
 // RankedSkillDemand defines model for RankedSkillDemand.
 type RankedSkillDemand struct {
 	Category         SkillCategory `json:"category"`
@@ -564,6 +795,13 @@ type RankedSkillDemand struct {
 	Rank             int           `json:"rank"`
 	SkillName        string        `json:"skill_name"`
 	SkillSlug        string        `json:"skill_slug"`
+}
+
+// RegisterRequest defines model for RegisterRequest.
+type RegisterRequest struct {
+	Email    openapi_types.Email `json:"email"`
+	FullName string              `json:"full_name"`
+	Password string              `json:"password"`
 }
 
 // RoleRef defines model for RoleRef.
@@ -648,6 +886,48 @@ type SkillsResponse struct {
 // SkillsResponseSuccess defines model for SkillsResponse.Success.
 type SkillsResponseSuccess bool
 
+// UpdateProfileRequest defines model for UpdateProfileRequest.
+type UpdateProfileRequest struct {
+	FullName string `json:"full_name"`
+}
+
+// UpdateProfileResponse defines model for UpdateProfileResponse.
+type UpdateProfileResponse struct {
+	Data    UserProfile                  `json:"data"`
+	Success UpdateProfileResponseSuccess `json:"success"`
+}
+
+// UpdateProfileResponseSuccess defines model for UpdateProfileResponse.Success.
+type UpdateProfileResponseSuccess bool
+
+// UpdateSkillsData defines model for UpdateSkillsData.
+type UpdateSkillsData struct {
+	IgnoredSkillSlugs []string    `json:"ignored_skill_slugs"`
+	Skills            []SkillItem `json:"skills"`
+}
+
+// UpdateSkillsRequest defines model for UpdateSkillsRequest.
+type UpdateSkillsRequest struct {
+	SkillSlugs []string `json:"skill_slugs"`
+}
+
+// UpdateSkillsResponse defines model for UpdateSkillsResponse.
+type UpdateSkillsResponse struct {
+	Data    UpdateSkillsData            `json:"data"`
+	Success UpdateSkillsResponseSuccess `json:"success"`
+}
+
+// UpdateSkillsResponseSuccess defines model for UpdateSkillsResponse.Success.
+type UpdateSkillsResponseSuccess bool
+
+// UserProfile defines model for UserProfile.
+type UserProfile struct {
+	CreatedAt time.Time           `json:"created_at"`
+	Email     openapi_types.Email `json:"email"`
+	FullName  string              `json:"full_name"`
+	Id        openapi_types.UUID  `json:"id"`
+}
+
 // WorkModeBucket defines model for WorkModeBucket.
 type WorkModeBucket string
 
@@ -700,6 +980,14 @@ type GetLocationsParams struct {
 	Level *string `form:"level,omitempty" json:"level,omitempty"`
 }
 
+// GetMeHistoryParams defines parameters for GetMeHistory.
+type GetMeHistoryParams struct {
+	// Role Optional role slug filter.
+	Role   *string `form:"role,omitempty" json:"role,omitempty"`
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *int    `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
 // GetSkillsParams defines parameters for GetSkills.
 type GetSkillsParams struct {
 	// Q Case-insensitive substring match on slug, name, or alias (1-50 chars, max 20 results).
@@ -712,6 +1000,27 @@ type GetSkillsParams struct {
 // PostAnalyzerSkillGapJSONRequestBody defines body for PostAnalyzerSkillGap for application/json ContentType.
 type PostAnalyzerSkillGapJSONRequestBody = SkillGapRequest
 
+// PostAuthLoginJSONRequestBody defines body for PostAuthLogin for application/json ContentType.
+type PostAuthLoginJSONRequestBody = LoginRequest
+
+// PostAuthRegisterJSONRequestBody defines body for PostAuthRegister for application/json ContentType.
+type PostAuthRegisterJSONRequestBody = RegisterRequest
+
+// PatchMeJSONRequestBody defines body for PatchMe for application/json ContentType.
+type PatchMeJSONRequestBody = UpdateProfileRequest
+
+// PostMeDeleteJSONRequestBody defines body for PostMeDelete for application/json ContentType.
+type PostMeDeleteJSONRequestBody = DeleteAccountRequest
+
+// PostMeHistoryJSONRequestBody defines body for PostMeHistory for application/json ContentType.
+type PostMeHistoryJSONRequestBody = SkillGapRequest
+
+// PutMePasswordJSONRequestBody defines body for PutMePassword for application/json ContentType.
+type PutMePasswordJSONRequestBody = ChangePasswordRequest
+
+// PutMeSkillsJSONRequestBody defines body for PutMeSkills for application/json ContentType.
+type PutMeSkillsJSONRequestBody = UpdateSkillsRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// GetAnalyticsCompare Compare Top 20 skills between two distinct roles (FR-12..14)
@@ -723,6 +1032,18 @@ type ServerInterface interface {
 	// PostAnalyzerSkillGap Compute stateless Weighted Match Score against Top 15 role skills (FR-07..11)
 	// (POST /analyzer/skill-gap)
 	PostAnalyzerSkillGap(c *gin.Context)
+	// PostAuthLogin Authenticate with email/password and issue a session (FR-20)
+	// (POST /auth/login)
+	PostAuthLogin(c *gin.Context)
+	// PostAuthLogout Revoke current refresh token family and clear session cookies (FR-23)
+	// (POST /auth/logout)
+	PostAuthLogout(c *gin.Context)
+	// PostAuthRefresh Rotate refresh cookie and issue a new access token (FR-22)
+	// (POST /auth/refresh)
+	PostAuthRefresh(c *gin.Context)
+	// PostAuthRegister Register a new user account and issue a session (FR-19)
+	// (POST /auth/register)
+	PostAuthRegister(c *gin.Context)
 	// GetHealthLive Process liveness probe (no DB call)
 	// (GET /health/live)
 	GetHealthLive(c *gin.Context)
@@ -732,6 +1053,39 @@ type ServerInterface interface {
 	// GetLocations List canonical cities with job counts in the active window (FR-17)
 	// (GET /locations)
 	GetLocations(c *gin.Context, params GetLocationsParams)
+	// GetMe Get current user profile and saved skills (FR-25)
+	// (GET /me)
+	GetMe(c *gin.Context)
+	// PatchMe Update current user profile full_name (FR-25)
+	// (PATCH /me)
+	PatchMe(c *gin.Context)
+	// GetMeBookmarks List bookmarked roles with current job counts (FR-29)
+	// (GET /me/bookmarks)
+	GetMeBookmarks(c *gin.Context)
+	// DeleteMeBookmark Remove a role bookmark (idempotent) (FR-29)
+	// (DELETE /me/bookmarks/{role_slug})
+	DeleteMeBookmark(c *gin.Context, roleSlug string)
+	// PutMeBookmark Bookmark a role (idempotent) (FR-29)
+	// (PUT /me/bookmarks/{role_slug})
+	PutMeBookmark(c *gin.Context, roleSlug string)
+	// PostMeDelete Permanently delete account and all user data (FR-27)
+	// (POST /me/delete)
+	PostMeDelete(c *gin.Context)
+	// GetMeHistory List saved Skill Gap analysis snapshots newest-first (FR-30)
+	// (GET /me/history)
+	GetMeHistory(c *gin.Context, params GetMeHistoryParams)
+	// PostMeHistory Run server-side Skill Gap Analyzer and save snapshot (cap 100 per user) (FR-30)
+	// (POST /me/history)
+	PostMeHistory(c *gin.Context)
+	// DeleteMeHistoryItem Delete a specific saved history snapshot owned by the user (FR-30)
+	// (DELETE /me/history/{id})
+	DeleteMeHistoryItem(c *gin.Context, id int64)
+	// PutMePassword Change password, revoke all existing sessions, and issue a new session (FR-26)
+	// (PUT /me/password)
+	PutMePassword(c *gin.Context)
+	// PutMeSkills Replace saved personal skill list (FR-28)
+	// (PUT /me/skills)
+	PutMeSkills(c *gin.Context)
 	// GetRoles List active roles and 90-day job counts (FR-15)
 	// (GET /roles)
 	GetRoles(c *gin.Context)
@@ -864,6 +1218,58 @@ func (siw *ServerInterfaceWrapper) PostAnalyzerSkillGap(c *gin.Context) {
 	siw.Handler.PostAnalyzerSkillGap(c)
 }
 
+// PostAuthLogin operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthLogin(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostAuthLogin(c)
+}
+
+// PostAuthLogout operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthLogout(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostAuthLogout(c)
+}
+
+// PostAuthRefresh operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthRefresh(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostAuthRefresh(c)
+}
+
+// PostAuthRegister operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthRegister(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostAuthRegister(c)
+}
+
 // GetHealthLive operation middleware
 func (siw *ServerInterfaceWrapper) GetHealthLive(c *gin.Context) {
 
@@ -923,6 +1329,215 @@ func (siw *ServerInterfaceWrapper) GetLocations(c *gin.Context) {
 	}
 
 	siw.Handler.GetLocations(c, params)
+}
+
+// GetMe operation middleware
+func (siw *ServerInterfaceWrapper) GetMe(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetMe(c)
+}
+
+// PatchMe operation middleware
+func (siw *ServerInterfaceWrapper) PatchMe(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PatchMe(c)
+}
+
+// GetMeBookmarks operation middleware
+func (siw *ServerInterfaceWrapper) GetMeBookmarks(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetMeBookmarks(c)
+}
+
+// DeleteMeBookmark operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMeBookmark(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "role_slug" -------------
+	var roleSlug string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "role_slug", c.Param("role_slug"), &roleSlug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role_slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteMeBookmark(c, roleSlug)
+}
+
+// PutMeBookmark operation middleware
+func (siw *ServerInterfaceWrapper) PutMeBookmark(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "role_slug" -------------
+	var roleSlug string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "role_slug", c.Param("role_slug"), &roleSlug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role_slug: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PutMeBookmark(c, roleSlug)
+}
+
+// PostMeDelete operation middleware
+func (siw *ServerInterfaceWrapper) PostMeDelete(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostMeDelete(c)
+}
+
+// GetMeHistory operation middleware
+func (siw *ServerInterfaceWrapper) GetMeHistory(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetMeHistoryParams
+
+	// ------------- Optional query parameter "role" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "role", c.Request.URL.Query(), &params.Role, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter role: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", c.Request.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter limit: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", c.Request.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter offset: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetMeHistory(c, params)
+}
+
+// PostMeHistory operation middleware
+func (siw *ServerInterfaceWrapper) PostMeHistory(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PostMeHistory(c)
+}
+
+// DeleteMeHistoryItem operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMeHistoryItem(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", c.Param("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter id: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.DeleteMeHistoryItem(c, id)
+}
+
+// PutMePassword operation middleware
+func (siw *ServerInterfaceWrapper) PutMePassword(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PutMePassword(c)
+}
+
+// PutMeSkills operation middleware
+func (siw *ServerInterfaceWrapper) PutMeSkills(c *gin.Context) {
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.PutMeSkills(c)
 }
 
 // GetRoles operation middleware
@@ -1008,6 +1623,21 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/analytics/overview", wrapper.GetAnalyticsOverview)
 	router.GET(options.BaseURL+"/analytics/compare", wrapper.GetAnalyticsCompare)
 	router.POST(options.BaseURL+"/analyzer/skill-gap", wrapper.PostAnalyzerSkillGap)
+	router.POST(options.BaseURL+"/auth/register", wrapper.PostAuthRegister)
+	router.POST(options.BaseURL+"/auth/login", wrapper.PostAuthLogin)
+	router.POST(options.BaseURL+"/auth/refresh", wrapper.PostAuthRefresh)
+	router.POST(options.BaseURL+"/auth/logout", wrapper.PostAuthLogout)
+	router.GET(options.BaseURL+"/me", wrapper.GetMe)
+	router.PATCH(options.BaseURL+"/me", wrapper.PatchMe)
+	router.PUT(options.BaseURL+"/me/password", wrapper.PutMePassword)
+	router.POST(options.BaseURL+"/me/delete", wrapper.PostMeDelete)
+	router.PUT(options.BaseURL+"/me/skills", wrapper.PutMeSkills)
+	router.GET(options.BaseURL+"/me/bookmarks", wrapper.GetMeBookmarks)
+	router.DELETE(options.BaseURL+"/me/bookmarks/:role_slug", wrapper.DeleteMeBookmark)
+	router.PUT(options.BaseURL+"/me/bookmarks/:role_slug", wrapper.PutMeBookmark)
+	router.GET(options.BaseURL+"/me/history", wrapper.GetMeHistory)
+	router.POST(options.BaseURL+"/me/history", wrapper.PostMeHistory)
+	router.DELETE(options.BaseURL+"/me/history/:id", wrapper.DeleteMeHistoryItem)
 }
 
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
@@ -1015,56 +1645,83 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"7FpRcts40r4Kiv//4FTRspyJM7V+Uyw50awsuSgl2dlsigORLQkxCTAAaFuZ8nn2HnuyLQCkSEqgRI1l",
-	"J6naN4kkgO6vuz90N/CnE7A4YRSoFM75n44IFhBj/bNDcbSUJBBXILF6kHCWAJcE9OsQS+xj4bOZ+jdj",
-	"PMbSOVeP4ViSGBzXkcsEnHNHSE7o3HlwzRghcQRqTPZ6ylgEmKr3EbvzBY6TCPw7zKkaZf1OMokj/wub",
-	"itJ7QiXMgVff+1hp8Q1C+4d3hIbszgcaNlciGyMk5rLpqAfX4fA1JVwJ8qmM3dp8FZEqgFW0tqtoBfDz",
-	"Shg2/QKBVCpcsDjBHLrYZljOIvD18//nMHPOnf87KXzkJHOQk2wKj0XQpzOmZtUDp39hoFhgDqEvbkgU",
-	"aRGIhFg0nCgcq2Ha6kZNzDleGi9IfGq3e0rJ1xR8yfxC28Msujbz9FAzr3mQ0c3NjbUCfx1Mi6oWGbf4",
-	"iAciYVSAnQAaKqUd7cF1Ytg95JKDWFAQhnaUd6RBAEIvCTSNnfNPkqdQiLzihTWI8nEmipxs9W2q5i65",
-	"oWpTXqI4LjNbwRkiSufWFw2Zal01NV223GGoIHO7Dc0DLGHO+HKX1fTwi/xjRfUQYxr6CfAAqMTzLMgK",
-	"smTpNCoxJU3jqYnNzZHThiO1z/v1RtCva0yxjnDxbWVet0DErqNdfhvyPc4Zf8PCpQV1FkLJ353+8ENn",
-	"0O/6v41HQ8d19J/OpD8a+j3PG3mO64w7Vz3fGw16juu8H3beT96NvP4/e13HdSajv/eGfu8f131P/88n",
-	"u/B63d5w0u8MxqWnXu/S643f+XrUarQ3mnQmenTlve/13o/143FvPNbyrJa5HHlv+t1ub+iPvP7bvppL",
-	"yecPRxP/cvR+qL4p/+5ddfoDf9Ixy153fh+MOl1/Mhr5g473VunldSY9f9C/6k8yvUb+VWf4u9+ZTHpX",
-	"1xOjxaTnDTuDApee96F/0fPfDzsfOv1B582gVzJGKTMBickem482XlcPsu0CMQiB53Y3VG4GQvok3O2G",
-	"2hGK6SqDa30qE2vDq2YEotAqUr24a/KYKYoBtTLUbxugXjeCV8eGdQOY4UjstQOYRa3S3ifACdAABnAL",
-	"UTnqFPtytckClTreY6J0F0BJZbICx+re9Swp80+Uwdrgfwc4kosBua1JRoXEMi2b3mE3VuhvgQvCaANm",
-	"NzMWI7aL9bj8Z029w2Uz9UJ7gMOlHcxw2gBII7pfwnPlHoTK168K1yjl05tm4kqMA1vKVRpsSLgDikMY",
-	"sMD0aS04YAGWhNFxGseYWxKDL2zqByyl0l7WRNn43diuvnRLc24TSezGsdHGua6idfP8IauE0S3wWwJ3",
-	"9tiakUgC36l+Psll9nlWNu8apkoTD2Z5VRuQfNlDYa5m3bP+9jC9yeqGrk55bfPeMX7jxywEPyTKFadp",
-	"7p+N1vjI+M0VC2EssdxZE2sg3ZUlKkrVSlIBdJvZLwsDrxWHKm/YI3NcSzgsoJXDmKZRhFW9c6782baZ",
-	"53qpr3EUjWbO+admqBqVnIfP7toyG2xhVCwvVpJyG2qPY99KyDVkhmrb8lmYYTMSDl5HbyH9jXqzYbXM",
-	"Mb2xz3jAOlov4u5VThtVbXpZsc+YcQPxfXsxW1osdevWbtMhEUmElz7jIXA7xo9pFT2q6b21lVQVvEHL",
-	"uQ6aQ6ULZZh/nlShGsWlrDjCdJ6aSn7GcQyKTxWVkinHJgawxFMsdGRELNUVFNyypLxqpB8KMle7V8JZ",
-	"mAYqXiQIqVxFGYpFRrwFC1nE5vZE/GcjrO/U3tuPjzQeb3FizxLJnLJVd16vX00cNoN+PTU4eLIRYxks",
-	"fBEw3tQOesT+5zU7MsWYCEHo3E84YZzI5YGnZ3IB3Gd39OCC/4X8nTYg5iybXaVe+YlP2V4btqiH0YqA",
-	"a3XIbW7tmf7jc2TB+myqdjdsHEExvu+bl6ftdoMKosoKTRB5TIZboYsfN8PVYioYD7hRHDBBK9F2rfSH",
-	"ykgKKCw++4S9obxoe5MGNyDLScXHy5HjOu+WU6770x7ETCpM3tMbyu6ode9fKwF3zrZtDl2c79uq2nv3",
-	"r9S5TarbDKh1qMslbCFjRaBN+NUkJDsaDkEEnCSmQHc+Eg7HRnwkWMoDQGyGJE/lAs0YR9pdPBxijo7G",
-	"3hj959+vX7RQLyQSzUgEAqU0BI4CRiXHgRQnCZYLcYIwDUsPc91cJBdAEU8p+iPGN4DmQP9AkqFpSsMI",
-	"SiNYAhQnpLXEcaQn4zAHChxLQG8Z+lfabr98jSbLBMZaG6Q0Fi2FPJFqQ3NKkneu+6U27LnTbr1stfWu",
-	"alZxzp1fWu3WLwpGJb6C6QTnNKWNhE16MTeuqxxFNw/6oXPuvAW54rTsPFrPpDJk03P5tA77JeFCIsXX",
-	"SBGBkpuo519T0LmbIZfS9YiVB5g2igHUyjLrS40hYAq/fC10FKdCopDMZsDRjLMYmWVebJVi+jgpRvoH",
-	"jlDA4hgfC1DwSAiRSKcCpHI6c17l6tMqNyaha06qEE6SiECo3YTJhZZWWxru9f2ALDDzoTVK6A3e2Sbz",
-	"Z6Wg4VjtAS/bbXOYTSUYGtCSmK7RyRdhGlzFfE1uDeUcriNyzU764ovxdRbBsUggIDMSIJPsIBxwJkQJ",
-	"AuXArw4oY/Xg0yJhn97iiISo8GzEOCIhUEkCHBmp0NHqLP+FkfDV80mYbRlaLIoDSW6hcHxNpSLveeQ3",
-	"R9CEJehlO0d5CvIOgCJ5x1BIVEUayFyxS+/49GWrdfrqhaIZrDK3T8U1Q+ezmr9EGyzr/jXijbxVuIs4",
-	"JpjPQZajGVrzFhJ3sDV8Hxe8F/vG7BNEp7tJoWrrR9MlUlsiUlsiOvp4OXKR2fxdZPb+WlzKO2kz/1tv",
-	"PG8TKsCUUR0WAZFLpNZER6fHp+02ChaYi1qxSkdbhVQxvh8AnctFVgbEhK7+u7uxGuo0RO/sLMldXTLE",
-	"QaacoqOz47O2i0KY4TSS6PSsXjgSE1mRLBvknJ+e6WKFxCoPOzMyZn82j1yflGw3mvcWpvB0ACkgkGmM",
-	"oDxcNQPHim1RDJKryP5eRKvBL9HtD82nOt9Cps+AulgspgzzEqwqm8RmtIY7Twiy8y5Nr+3TVqu9m16/",
-	"AT/Rtjue40Sn7kxY+PWaCUOw34DnhWpxBym/unYQJNf7Cw/VtF0fSj2hx28U8xZbfgQyXyj21j0XpDsw",
-	"2hJ5qyULhzlO0JQDvglV8fW9XP+38Wio3E7/0yuhGSZRyuGHTypSCUhILCECIdAK9isN+9jAPseECqlz",
-	"j9OzbDbDyjoMfm21Tk83wuAb8CwKFvpax0lEbrdWJcX1HecJnc9y2ciC4jVngcKDCIS13FXg8tfqFVU/",
-	"Es6mgI4oQ903KMBRVIbDLFkFw9zY2YmGvgvz9HBU7+7YNiD1gdqDBfBbQJLj2YwEyrnP2r88n3N3swMb",
-	"lFIOOFjgaQTK080EKCZC08WatZTwpGwmZSNGKajoUFSieCWbIiu7a82X5ztim+1W13h25cerOrPIkBXG",
-	"AUsA6VaJ2JEmP0tN+5NVr5uXqCyedLFKeFcWRYJxhcd0iVatKtTtjS/+l1E12UwGRMhqHUFAoDsiFwrO",
-	"zJ0RoUguAGVzmcurplb9tRxzHsyAAw0gCzvTQtgScvoY/CmJsnrObsGqU8AjkD7SN75UPeX/joyJbzEx",
-	"144shsNl6RUf/q19HOJl2XTaSmfbrFQc9dWZaZwfhW2lxQss4JhQAVQQLZaiKE0dWTrIqPZAVxeqrnJP",
-	"HBEsVMl6llWsLorxPXrZRhxEGsn6CvZrXel6tn/laiuoTZ6aH5nUSVE6Cd8jiS5OeJ6UUdeOdCxuptNF",
-	"ZZ/MjzJP+HGIc9PjVdoAmAeLXOY1k2UO/7rW4dWUKhuyuvAYx3DMOJkTijrXfXRLMBrCvWx90VnIvTJ0",
-	"yiPn3DnBCXEePj/8NwAA//8=",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

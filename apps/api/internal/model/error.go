@@ -6,8 +6,18 @@ import (
 )
 
 var (
-	ErrRoleNotFound = errors.New("role not found")
-	ErrSameRole     = errors.New("role_a and role_b must be distinct")
+	ErrRoleNotFound        = errors.New("role not found")
+	ErrSameRole            = errors.New("role_a and role_b must be distinct")
+	ErrNotFound            = errors.New("resource not found")
+	ErrEmailTaken          = errors.New("email already registered")
+	ErrInvalidCredentials  = errors.New("invalid credentials")
+	ErrUnauthorized        = errors.New("unauthorized")
+	ErrTokenExpired        = errors.New("access token expired")
+	ErrInvalidRefreshToken = errors.New("invalid refresh token")
+	ErrTokenRotated        = errors.New("refresh token recently rotated")
+	ErrRefreshTokenReused  = errors.New("refresh token reuse detected")
+	ErrSessionExpired      = errors.New("session absolute lifetime expired")
+	ErrTooManyAttempts     = errors.New("too many failed login attempts")
 )
 
 type FieldError struct {

@@ -1,0 +1,204 @@
+PaginationMeta:
+  type: object
+  required: [total, limit, offset]
+  properties:
+    total:
+      type: integer
+    limit:
+      type: integer
+    offset:
+      type: integer
+
+MeData:
+  type: object
+  required: [user, skills]
+  properties:
+    user:
+      $ref: ./auth.yaml#/UserProfile
+    skills:
+      type: array
+      items:
+        $ref: ./reference.yaml#/SkillItem
+
+MeResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/MeData"
+
+UpdateProfileRequest:
+  type: object
+  required: [full_name]
+  properties:
+    full_name:
+      type: string
+      minLength: 1
+      maxLength: 120
+
+UpdateProfileResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: ./auth.yaml#/UserProfile
+
+ChangePasswordRequest:
+  type: object
+  required: [current_password, new_password]
+  properties:
+    current_password:
+      type: string
+      minLength: 1
+      maxLength: 72
+    new_password:
+      type: string
+      minLength: 8
+      maxLength: 72
+
+DeleteAccountRequest:
+  type: object
+  required: [password]
+  properties:
+    password:
+      type: string
+      minLength: 1
+      maxLength: 72
+
+UpdateSkillsRequest:
+  type: object
+  required: [skill_slugs]
+  properties:
+    skill_slugs:
+      type: array
+      maxItems: 100
+      items:
+        type: string
+
+UpdateSkillsData:
+  type: object
+  required: [skills, ignored_skill_slugs]
+  properties:
+    skills:
+      type: array
+      items:
+        $ref: ./reference.yaml#/SkillItem
+    ignored_skill_slugs:
+      type: array
+      items:
+        type: string
+
+UpdateSkillsResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/UpdateSkillsData"
+
+BookmarkItem:
+  type: object
+  required: [role_slug, role_name, total_jobs, total_jobs_analyzed, created_at]
+  properties:
+    role_slug:
+      type: string
+    role_name:
+      type: string
+    total_jobs:
+      type: integer
+    total_jobs_analyzed:
+      type: integer
+    created_at:
+      type: string
+      format: date-time
+
+BookmarksResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      type: array
+      items:
+        $ref: "#/BookmarkItem"
+
+HistoryItem:
+  type: object
+  required:
+    - id
+    - role
+    - levels
+    - top_n
+    - match_score
+    - input_skill_slugs
+    - matched_skills
+    - missing_priority_skills
+    - data_as_of
+    - created_at
+  properties:
+    id:
+      type: integer
+      format: int64
+    role:
+      $ref: ./common.yaml#/RoleRef
+    levels:
+      type: array
+      items:
+        $ref: ./common.yaml#/ExperienceLevel
+    top_n:
+      type: integer
+    match_score:
+      type: number
+      format: double
+    input_skill_slugs:
+      type: array
+      items:
+        type: string
+    matched_skills:
+      type: array
+      items:
+        $ref: ./common.yaml#/SkillDemand
+    missing_priority_skills:
+      type: array
+      items:
+        $ref: ./common.yaml#/SkillDemand
+    data_as_of:
+      type: string
+      format: date-time
+    created_at:
+      type: string
+      format: date-time
+
+HistoryListResponse:
+  type: object
+  required: [success, data, meta]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      type: array
+      items:
+        $ref: "#/HistoryItem"
+    meta:
+      $ref: "#/PaginationMeta"
+
+HistoryCreateResponse:
+  type: object
+  required: [success, data]
+  properties:
+    success:
+      type: boolean
+      enum: [true]
+    data:
+      $ref: "#/HistoryItem"

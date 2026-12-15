@@ -1,0 +1,131 @@
+register:
+  post:
+    operationId: postAuthRegister
+    summary: Register a new user account and issue a session (FR-19)
+    tags: [Auth]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/RegisterRequest
+    responses:
+      "201":
+        description: Account created and session issued
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/AuthSessionResponse
+      "400":
+        description: Invalid JSON or validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "403":
+        description: Disallowed Origin header
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "409":
+        description: Email already registered
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "429":
+        description: Rate limit exceeded
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+login:
+  post:
+    operationId: postAuthLogin
+    summary: Authenticate with email/password and issue a session (FR-20)
+    tags: [Auth]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/auth.yaml#/LoginRequest
+    responses:
+      "200":
+        description: Authenticated session issued
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/AuthSessionResponse
+      "400":
+        description: Invalid JSON or validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Invalid credentials
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "403":
+        description: Disallowed Origin header
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "429":
+        description: Rate limit or per-email login throttle exceeded
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+refresh:
+  post:
+    operationId: postAuthRefresh
+    summary: Rotate refresh cookie and issue a new access token (FR-22)
+    tags: [Auth]
+    responses:
+      "200":
+        description: Rotated session issued
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/AuthSessionResponse
+      "401":
+        description: Invalid, expired, rotated, or reused refresh token
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "403":
+        description: Disallowed Origin header
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "429":
+        description: Rate limit exceeded
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+logout:
+  post:
+    operationId: postAuthLogout
+    summary: Revoke current refresh token family and clear session cookies (FR-23)
+    tags: [Auth]
+    responses:
+      "204":
+        description: Logged out (idempotent)
+      "403":
+        description: Disallowed Origin header
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse

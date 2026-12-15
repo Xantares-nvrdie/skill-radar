@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: SkillRadar API
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Wire-format source of truth for SkillRadar (SRS §6).
     Edit files under contracts/paths/ and contracts/schemas/, then run `make gen`
@@ -9,6 +9,13 @@ info:
 servers:
   - url: /api
     description: Same-origin API via Next.js proxy
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
 
 paths:
   # Health
@@ -32,3 +39,31 @@ paths:
     $ref: ./paths/analytics.yaml#/compare
   /analyzer/skill-gap:
     $ref: ./paths/analyzer.yaml#/skillGap
+
+  # Auth
+  /auth/register:
+    $ref: ./paths/auth.yaml#/register
+  /auth/login:
+    $ref: ./paths/auth.yaml#/login
+  /auth/refresh:
+    $ref: ./paths/auth.yaml#/refresh
+  /auth/logout:
+    $ref: ./paths/auth.yaml#/logout
+
+  # Protected User Workspace
+  /me:
+    $ref: ./paths/workspace.yaml#/me
+  /me/password:
+    $ref: ./paths/workspace.yaml#/mePassword
+  /me/delete:
+    $ref: ./paths/workspace.yaml#/meDelete
+  /me/skills:
+    $ref: ./paths/workspace.yaml#/meSkills
+  /me/bookmarks:
+    $ref: ./paths/workspace.yaml#/meBookmarks
+  /me/bookmarks/{role_slug}:
+    $ref: ./paths/workspace.yaml#/meBookmarkByRole
+  /me/history:
+    $ref: ./paths/workspace.yaml#/meHistory
+  /me/history/{id}:
+    $ref: ./paths/workspace.yaml#/meHistoryById

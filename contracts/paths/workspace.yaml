@@ -1,0 +1,343 @@
+me:
+  get:
+    operationId: getMe
+    summary: Get current user profile and saved skills (FR-25)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    responses:
+      "200":
+        description: Current user profile and active saved skills
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workspace.yaml#/MeResponse
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+  patch:
+    operationId: patchMe
+    summary: Update current user profile full_name (FR-25)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace.yaml#/UpdateProfileRequest
+    responses:
+      "200":
+        description: Profile updated
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workspace.yaml#/UpdateProfileResponse
+      "400":
+        description: Validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+mePassword:
+  put:
+    operationId: putMePassword
+    summary: Change password, revoke all existing sessions, and issue a new session (FR-26)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace.yaml#/ChangePasswordRequest
+    responses:
+      "200":
+        description: Password changed and fresh session issued
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/auth.yaml#/AuthSessionResponse
+      "400":
+        description: Validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Unauthorized or wrong current_password
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+meDelete:
+  post:
+    operationId: postMeDelete
+    summary: Permanently delete account and all user data (FR-27)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace.yaml#/DeleteAccountRequest
+    responses:
+      "204":
+        description: Account deleted and cookies cleared
+      "400":
+        description: Validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Unauthorized or wrong password
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+meSkills:
+  put:
+    operationId: putMeSkills
+    summary: Replace saved personal skill list (FR-28)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace.yaml#/UpdateSkillsRequest
+    responses:
+      "200":
+        description: Saved skills replaced
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workspace.yaml#/UpdateSkillsResponse
+      "400":
+        description: Validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+meBookmarks:
+  get:
+    operationId: getMeBookmarks
+    summary: List bookmarked roles with current job counts (FR-29)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    responses:
+      "200":
+        description: Bookmarked roles
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workspace.yaml#/BookmarksResponse
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+meBookmarkByRole:
+  put:
+    operationId: putMeBookmark
+    summary: Bookmark a role (idempotent) (FR-29)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: role_slug
+        in: path
+        required: true
+        schema:
+          type: string
+    responses:
+      "204":
+        description: Role bookmarked
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown or inactive role slug
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+  delete:
+    operationId: deleteMeBookmark
+    summary: Remove a role bookmark (idempotent) (FR-29)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: role_slug
+        in: path
+        required: true
+        schema:
+          type: string
+    responses:
+      "204":
+        description: Bookmark removed
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+meHistory:
+  get:
+    operationId: getMeHistory
+    summary: List saved Skill Gap analysis snapshots newest-first (FR-30)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: role
+        in: query
+        required: false
+        description: Optional role slug filter.
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+    responses:
+      "200":
+        description: Paginated analysis history snapshots
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workspace.yaml#/HistoryListResponse
+      "400":
+        description: Validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown role slug filter
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+  post:
+    operationId: postMeHistory
+    summary: Run server-side Skill Gap Analyzer and save snapshot (cap 100 per user) (FR-30)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/analyzer.yaml#/SkillGapRequest
+    responses:
+      "201":
+        description: Snapshot computed and saved
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/workspace.yaml#/HistoryCreateResponse
+      "400":
+        description: Invalid JSON or validation failure
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: Unknown or inactive role slug
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+
+meHistoryById:
+  delete:
+    operationId: deleteMeHistoryItem
+    summary: Delete a specific saved history snapshot owned by the user (FR-30)
+    tags: [Workspace]
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    responses:
+      "204":
+        description: History entry deleted
+      "401":
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
+      "404":
+        description: History entry not found or not owned by user
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/common.yaml#/ErrorResponse
