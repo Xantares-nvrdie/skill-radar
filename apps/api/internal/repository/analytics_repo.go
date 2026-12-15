@@ -197,3 +197,116 @@ func scanSkillCounts(rows interface {
 	}
 	return out, rows.Err()
 }
+
+// GetSourceDistribution returns job counts grouped by origin platform within the active window and filters.
+func (r *AnalyticsRepo) GetSourceDistribution(
+	ctx context.Context,
+	window model.AnalyticsWindow,
+	roleID int,
+	levels []string,
+	workMode *string,
+	location *string,
+) ([]model.SourceCount, error) {
+	var levelArg []string
+	if len(levels) > 0 {
+		levelArg = levels
+	}
+
+	rows, err := r.pool.Query(ctx, `
+		SELECT COALESCE(NULLIF(TRIM(j.origin_platform), ''), j.source_platform, 'Lainnya') AS source,
+		       COUNT(*)::INT AS job_count
+		  FROM jobs j
+		 WHERE j.role_id = $1
+		   AND j.last_seen_at BETWEEN $2 AND $3
+		   AND ($4::text[] IS NULL OR j.experience_level = ANY($4))
+		   AND ($5::text   IS NULL OR j.work_mode = $5)
+		   AND ($6::text   IS NULL OR j.location  = $6)
+		 GROUP BY 1
+		 ORDER BY job_count DESC, source ASC
+	`, roleID, window.WindowStart, window.WindowEnd, levelArg, workMode, location)
+	if err != nil {
+		return nil, fmt.Errorf("query source distribution: %w", err)
+	}
+	defer rows.Close()
+
+	out := make([]model.SourceCount, 0)
+	for rows.Next() {
+		var item model.SourceCount
+		if err := rows.Scan(&item.Source, &item.JobCount); err != nil {
+			return nil, fmt.Errorf("scan source count: %w", err)
+		}
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}
+
+// GetSampleJobs returns the most recent matching job postings with their extracted active skills.
+func (r *AnalyticsRepo) GetSampleJobs(
+	ctx context.Context,
+	window model.AnalyticsWindow,
+	roleID int,
+	levels []string,
+	workMode *string,
+	location *string,
+	limit int,
+) ([]model.SampleJob, error) {
+	var levelArg []string
+	if len(levels) > 0 {
+		levelArg = levels
+	}
+
+	rows, err := r.pool.Query(ctx, `
+		SELECT j.id,
+		       j.title,
+		       j.company,
+		       j.location,
+		       j.work_mode,
+		       j.experience_level,
+		       COALESCE(NULLIF(TRIM(j.origin_platform), ''), j.source_platform, 'Lainnya') AS origin_platform,
+		       j.source_url,
+		       COALESCE(j.posted_at, j.first_seen_at) AS posted_at,
+		       COALESCE(
+		         ARRAY_AGG(s.name ORDER BY s.name) FILTER (WHERE s.id IS NOT NULL),
+		         ARRAY[]::text[]
+		       ) AS skills
+		  FROM jobs j
+		  LEFT JOIN job_skills js ON js.job_id = j.id
+		  LEFT JOIN skills s      ON s.id = js.skill_id AND s.is_active = TRUE
+		 WHERE j.role_id = $1
+		   AND j.last_seen_at BETWEEN $2 AND $3
+		   AND ($4::text[] IS NULL OR j.experience_level = ANY($4))
+		   AND ($5::text   IS NULL OR j.work_mode = $5)
+		   AND ($6::text   IS NULL OR j.location  = $6)
+		 GROUP BY j.id
+		 ORDER BY COALESCE(j.posted_at, j.last_seen_at) DESC, j.id DESC
+		 LIMIT $7
+	`, roleID, window.WindowStart, window.WindowEnd, levelArg, workMode, location, limit)
+	if err != nil {
+		return nil, fmt.Errorf("query sample jobs: %w", err)
+	}
+	defer rows.Close()
+
+	out := make([]model.SampleJob, 0, limit)
+	for rows.Next() {
+		var item model.SampleJob
+		if err := rows.Scan(
+			&item.ID,
+			&item.Title,
+			&item.Company,
+			&item.Location,
+			&item.WorkMode,
+			&item.ExperienceLevel,
+			&item.OriginPlatform,
+			&item.SourceURL,
+			&item.PostedAt,
+			&item.Skills,
+		); err != nil {
+			return nil, fmt.Errorf("scan sample job: %w", err)
+		}
+		if item.Skills == nil {
+			item.Skills = []string{}
+		}
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}

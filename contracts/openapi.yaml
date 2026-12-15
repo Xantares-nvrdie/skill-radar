@@ -343,6 +343,61 @@ components:
         percentage:
           type: number
           format: double
+    SourceStat:
+      type: object
+      required:
+        - source
+        - job_count
+        - percentage
+      properties:
+        source:
+          type: string
+        job_count:
+          type: integer
+        percentage:
+          type: number
+          format: double
+    SampleJob:
+      type: object
+      required:
+        - id
+        - title
+        - company
+        - location
+        - work_mode
+        - experience_level
+        - origin_platform
+        - source_url
+        - posted_at
+        - skills
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        work_mode:
+          $ref: '#/components/schemas/WorkModeBucket'
+        experience_level:
+          type: string
+          description: Experience level bucket (intern, entry, mid, senior, or unknown)
+        origin_platform:
+          type: string
+        source_url:
+          type: string
+          nullable: true
+        posted_at:
+          type: string
+          format: date-time
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
     OverviewData:
       type: object
       required:
@@ -351,6 +406,8 @@ components:
         - top_skills
         - work_mode_distribution
         - top_cities
+        - source_distribution
+        - sample_jobs
       properties:
         role:
           $ref: '#/components/schemas/RoleRef'
@@ -368,6 +425,14 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LocationSummary'
+        source_distribution:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceStat'
+        sample_jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/SampleJob'
     AnalyticsMeta:
       type: object
       required:

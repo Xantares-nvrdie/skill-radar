@@ -37,6 +37,37 @@ func TestAnalyticsOverviewAllWorkModeBucketsAndValidation(t *testing.T) {
 		topCities: []model.LocationCount{
 			{Location: "Jakarta", JobCount: 30},
 		},
+		sourceCounts: []model.SourceCount{
+			{Source: "LinkedIn", JobCount: 25},
+			{Source: "Glints", JobCount: 15},
+			{Source: "JobStreet", JobCount: 10},
+		},
+		sampleJobs: []model.SampleJob{
+			{
+				ID:              101,
+				Title:           "Backend Engineer Intern",
+				Company:         "Nusantara Tech",
+				Location:        "Jakarta",
+				WorkMode:        "Hybrid",
+				ExperienceLevel: "intern",
+				OriginPlatform:  "LinkedIn",
+				SourceURL:       strPtr("https://www.linkedin.com/jobs/view/123"),
+				PostedAt:        &now,
+				Skills:          []string{"Go", "PostgreSQL"},
+			},
+			{
+				ID:              102,
+				Title:           "Unsafe Link Test",
+				Company:         "Test Co",
+				Location:        "Bandung",
+				WorkMode:        "Remote",
+				ExperienceLevel: "entry",
+				OriginPlatform:  "Glints",
+				SourceURL:       strPtr("javascript:alert(1)"),
+				PostedAt:        &now,
+				Skills:          []string{"React"},
+			},
+		},
 	}
 
 	svc := NewAnalyticsService(ref, ar, nil, 10, 240*time.Hour)
@@ -58,6 +89,18 @@ func TestAnalyticsOverviewAllWorkModeBucketsAndValidation(t *testing.T) {
 	if len(resp.Data.TopSkills) != 1 || resp.Data.TopSkills[0].Rank != 1 || resp.Data.TopSkills[0].DemandPercentage != 50 {
 		t.Fatalf("unexpected top skills: %+v", resp.Data.TopSkills)
 	}
+	if len(resp.Data.SourceDistribution) != 3 || resp.Data.SourceDistribution[0].Source != "LinkedIn" || resp.Data.SourceDistribution[0].Percentage != 50 {
+		t.Fatalf("unexpected source distribution: %+v", resp.Data.SourceDistribution)
+	}
+	if len(resp.Data.SampleJobs) != 2 {
+		t.Fatalf("expected 2 sample jobs, got %d", len(resp.Data.SampleJobs))
+	}
+	if resp.Data.SampleJobs[0].SourceUrl == nil || *resp.Data.SampleJobs[0].SourceUrl != "https://www.linkedin.com/jobs/view/123" {
+		t.Fatalf("expected valid https source_url, got %v", resp.Data.SampleJobs[0].SourceUrl)
+	}
+	if resp.Data.SampleJobs[1].SourceUrl != nil {
+		t.Fatalf("expected javascript: URL to be sanitized to nil, got %v", *resp.Data.SampleJobs[1].SourceUrl)
+	}
 
 	// Invalid limit
 	badLimit := 3
@@ -73,3 +116,5 @@ func TestAnalyticsOverviewAllWorkModeBucketsAndValidation(t *testing.T) {
 		t.Fatalf("expected ErrRoleNotFound, got %v", err)
 	}
 }
+
+func strPtr(s string) *string { return &s }

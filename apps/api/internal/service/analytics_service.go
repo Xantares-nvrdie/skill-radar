@@ -16,6 +16,8 @@ const (
 	minOverviewLimit     = 5
 	maxOverviewLimit     = 50
 	topCitiesLimit       = 5
+	topSourcesLimit      = 5
+	sampleJobsLimit      = 6
 )
 
 var workModeOrder = []api.WorkModeBucket{
@@ -323,6 +325,16 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, in OverviewInput) (a
 		return api.OverviewResponse{}, err
 	}
 
+	sourcesRaw, err := s.analyticsRepo.GetSourceDistribution(ctx, window, role.ID, levels, workModeArg, locationArg)
+	if err != nil {
+		return api.OverviewResponse{}, err
+	}
+
+	sampleJobsRaw, err := s.analyticsRepo.GetSampleJobs(ctx, window, role.ID, levels, workModeArg, locationArg, sampleJobsLimit)
+	if err != nil {
+		return api.OverviewResponse{}, err
+	}
+
 	topSkills := make([]api.RankedSkillDemand, 0, len(topSkillsRaw))
 	for i, item := range topSkillsRaw {
 		topSkills = append(topSkills, api.RankedSkillDemand{
@@ -360,6 +372,28 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, in OverviewInput) (a
 		})
 	}
 
+	sourceDist := buildSourceDistribution(sourcesRaw, topSourcesLimit)
+
+	sampleJobs := make([]api.SampleJob, 0, len(sampleJobsRaw))
+	for _, job := range sampleJobsRaw {
+		skills := job.Skills
+		if skills == nil {
+			skills = []string{}
+		}
+		sampleJobs = append(sampleJobs, api.SampleJob{
+			Id:              job.ID,
+			Title:           job.Title,
+			Company:         job.Company,
+			Location:        job.Location,
+			WorkMode:        api.WorkModeBucket(job.WorkMode),
+			ExperienceLevel: job.ExperienceLevel,
+			OriginPlatform:  job.OriginPlatform,
+			SourceUrl:       sanitizeExternalURL(job.SourceURL),
+			PostedAt:        job.PostedAt,
+			Skills:          skills,
+		})
+	}
+
 	resp := api.OverviewResponse{
 		Success: true,
 		Data: api.OverviewData{
@@ -375,6 +409,8 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, in OverviewInput) (a
 			TopSkills:            topSkills,
 			WorkModeDistribution: wmDist,
 			TopCities:            topCities,
+			SourceDistribution:   sourceDist,
+			SampleJobs:           sampleJobs,
 		},
 		Meta: buildAnalyticsMeta(window, totals, s.lowSampleThreshold, s.staleAfter, s.now()),
 	}
@@ -383,4 +419,58 @@ func (s *AnalyticsService) GetOverview(ctx context.Context, in OverviewInput) (a
 		s.cache.Set(cacheKey, resp)
 	}
 	return resp, nil
+}
+
+func buildSourceDistribution(raw []model.SourceCount, maxVisible int) []api.SourceStat {
+	total := 0
+	for _, item := range raw {
+		if item.JobCount > 0 {
+			total += item.JobCount
+		}
+	}
+	if total == 0 {
+		return []api.SourceStat{}
+	}
+
+	out := make([]api.SourceStat, 0, min(len(raw), maxVisible+1))
+	otherCount := 0
+	for _, item := range raw {
+		if item.JobCount <= 0 {
+			continue
+		}
+		name := strings.TrimSpace(item.Source)
+		if name == "" || strings.EqualFold(name, "lainnya") {
+			otherCount += item.JobCount
+			continue
+		}
+		if len(out) < maxVisible {
+			out = append(out, api.SourceStat{
+				Source:     name,
+				JobCount:   item.JobCount,
+				Percentage: Pct(item.JobCount, total),
+			})
+		} else {
+			otherCount += item.JobCount
+		}
+	}
+	if otherCount > 0 {
+		out = append(out, api.SourceStat{
+			Source:     "Lainnya",
+			JobCount:   otherCount,
+			Percentage: Pct(otherCount, total),
+		})
+	}
+	return out
+}
+
+func sanitizeExternalURL(raw *string) *string {
+	if raw == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*raw)
+	lower := strings.ToLower(trimmed)
+	if strings.HasPrefix(lower, "https://") || strings.HasPrefix(lower, "http://") {
+		return &trimmed
+	}
+	return nil
 }

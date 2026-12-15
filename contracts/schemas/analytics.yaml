@@ -28,6 +28,50 @@ WorkModeStat:
       type: number
       format: double
 
+SourceStat:
+  type: object
+  required: [source, job_count, percentage]
+  properties:
+    source:
+      type: string
+    job_count:
+      type: integer
+    percentage:
+      type: number
+      format: double
+
+SampleJob:
+  type: object
+  required: [id, title, company, location, work_mode, experience_level, origin_platform, source_url, posted_at, skills]
+  properties:
+    id:
+      type: integer
+      format: int64
+    title:
+      type: string
+    company:
+      type: string
+    location:
+      type: string
+    work_mode:
+      $ref: ./common.yaml#/WorkModeBucket
+    experience_level:
+      type: string
+      description: Experience level bucket (intern, entry, mid, senior, or unknown)
+    origin_platform:
+      type: string
+    source_url:
+      type: string
+      nullable: true
+    posted_at:
+      type: string
+      format: date-time
+      nullable: true
+    skills:
+      type: array
+      items:
+        type: string
+
 OverviewFilters:
   type: object
   required: [levels, work_mode, location]
@@ -46,7 +90,7 @@ OverviewFilters:
 
 OverviewData:
   type: object
-  required: [role, filters, top_skills, work_mode_distribution, top_cities]
+  required: [role, filters, top_skills, work_mode_distribution, top_cities, source_distribution, sample_jobs]
   properties:
     role:
       $ref: ./common.yaml#/RoleRef
@@ -64,6 +108,14 @@ OverviewData:
       type: array
       items:
         $ref: ./common.yaml#/LocationSummary
+    source_distribution:
+      type: array
+      items:
+        $ref: "#/SourceStat"
+    sample_jobs:
+      type: array
+      items:
+        $ref: "#/SampleJob"
 
 OverviewResponse:
   type: object

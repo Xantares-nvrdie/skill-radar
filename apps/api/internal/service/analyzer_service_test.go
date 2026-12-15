@@ -61,6 +61,8 @@ type fakeAnalyticsRepo struct {
 	demandsByKey  map[string][]model.SkillCount
 	workModeCount []model.WorkModeCount
 	topCities     []model.LocationCount
+	sourceCounts  []model.SourceCount
+	sampleJobs    []model.SampleJob
 }
 
 func scopeKey(roleID int, levels []string) string {
@@ -91,6 +93,17 @@ func (f *fakeAnalyticsRepo) GetSkillDemands(_ context.Context, _ model.Analytics
 		return items[:limit], nil
 	}
 	return items, nil
+}
+
+func (f *fakeAnalyticsRepo) GetSourceDistribution(context.Context, model.AnalyticsWindow, int, []string, *string, *string) ([]model.SourceCount, error) {
+	return f.sourceCounts, nil
+}
+
+func (f *fakeAnalyticsRepo) GetSampleJobs(_ context.Context, _ model.AnalyticsWindow, _ int, _ []string, _ *string, _ *string, limit int) ([]model.SampleJob, error) {
+	if limit > 0 && len(f.sampleJobs) > limit {
+		return f.sampleJobs[:limit], nil
+	}
+	return f.sampleJobs, nil
 }
 
 func makeAnalyzerFixture() (*AnalyzerService, *fakeRefRepo, *fakeAnalyticsRepo) {

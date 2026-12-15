@@ -465,12 +465,35 @@ export interface components {
             /** Format: double */
             percentage: number;
         };
+        SourceStat: {
+            source: string;
+            job_count: number;
+            /** Format: double */
+            percentage: number;
+        };
+        SampleJob: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            company: string;
+            location: string;
+            work_mode: components["schemas"]["WorkModeBucket"];
+            /** @description Experience level bucket (intern, entry, mid, senior, or unknown) */
+            experience_level: string;
+            origin_platform: string;
+            source_url: string | null;
+            /** Format: date-time */
+            posted_at: string | null;
+            skills: string[];
+        };
         OverviewData: {
             role: components["schemas"]["RoleRef"];
             filters: components["schemas"]["OverviewFilters"];
             top_skills: components["schemas"]["RankedSkillDemand"][];
             work_mode_distribution: components["schemas"]["WorkModeStat"][];
             top_cities: components["schemas"]["LocationSummary"][];
+            source_distribution: components["schemas"]["SourceStat"][];
+            sample_jobs: components["schemas"]["SampleJob"][];
         };
         AnalyticsMeta: {
             /** Format: date-time */

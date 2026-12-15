@@ -50,3 +50,21 @@ type SkillCount struct {
 	Category    string
 	DemandCount int
 }
+
+type SourceCount struct {
+	Source   string
+	JobCount int
+}
+
+type SampleJob struct {
+	ID              int64
+	Title           string
+	Company         string
+	Location        string
+	WorkMode        string
+	ExperienceLevel string
+	OriginPlatform  string
+	SourceURL       *string
+	PostedAt        *time.Time
+	Skills          []string
+}

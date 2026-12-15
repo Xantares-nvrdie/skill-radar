@@ -56,6 +56,8 @@ type AnalyticsRepository interface {
 	GetWorkModeDistribution(ctx context.Context, roleID int, levels []string, location *string) ([]model.WorkModeCount, error)
 	GetTopCities(ctx context.Context, roleID int, levels []string, workMode *string, limit int) ([]model.LocationCount, error)
 	GetSkillDemands(ctx context.Context, window model.AnalyticsWindow, roleID int, levels []string, workMode *string, location *string, limit int) ([]model.SkillCount, error)
+	GetSourceDistribution(ctx context.Context, window model.AnalyticsWindow, roleID int, levels []string, workMode *string, location *string) ([]model.SourceCount, error)
+	GetSampleJobs(ctx context.Context, window model.AnalyticsWindow, roleID int, levels []string, workMode *string, location *string, limit int) ([]model.SampleJob, error)
 }
 
 func ValidSlug(s string) bool {
