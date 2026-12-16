@@ -31,7 +31,7 @@ api: check-db ## Run the Go API on :8080 against Neon
 	cd apps/api && DATABASE_URL="$(API_DATABASE_URL)" APP_ENV=development LOG_LEVEL=debug go run ./cmd/api
 
 web: ## Run Next.js on :3000 (proxies /api to :8080)
-	cd apps/web && bun run dev
+	cd apps/web && PORT=3000 bun run dev
 
 etl: ## Run an ETL command, e.g. make etl CMD="validate-taxonomy"
 	cd pipeline && ETL_DATABASE_URL="$(ETL_DATABASE_URL)" .venv/bin/python -m skillradar_etl $(CMD)
