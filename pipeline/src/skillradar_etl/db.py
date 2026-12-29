@@ -8,7 +8,8 @@ from skillradar_etl.config import MIN_SCHEMA_VERSION
 def connect(database_url: str) -> psycopg.Connection[tuple[object, ...]]:
     if not database_url:
         raise ValueError("ETL_DATABASE_URL is required")
-    return psycopg.connect(database_url)
+    # Autocommit: every write below opens an explicit transaction.
+    return psycopg.connect(database_url, autocommit=True, connect_timeout=15)
 
 
 def preflight(conn: psycopg.Connection[tuple[object, ...]]) -> int:
@@ -34,7 +35,6 @@ def preflight(conn: psycopg.Connection[tuple[object, ...]]) -> int:
                AND started_at < NOW() - INTERVAL '2 hours'
             """
         )
-    conn.commit()
     return version
 
 

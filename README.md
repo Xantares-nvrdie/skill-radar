@@ -163,6 +163,10 @@ make web
 | `make test` | Run Go (`-race`), Web (`vitest`), and Python (`pytest`) test suites |
 | `make lint` | Run `go vet`, ESLint + `tsc`, and Ruff check/format |
 | `make etl CMD="validate-taxonomy"` | Validate `data/taxonomy/*.yaml` rules via the Python ETL CLI |
+| `make etl CMD="run --dry-run"` | Fetch, normalize, and extract skills without touching the database (uses SerpApi quota) |
+| `make etl CMD="run"` | Fetch from SerpApi, upsert, extract skills, and refresh views |
+| `make etl CMD="import-csv path/to/jobs.csv"` | Same pipeline for a CSV file (path relative to `pipeline/`) |
+| `make etl CMD="reextract"` | Re-classify the 90-day window after a taxonomy change (run `make seed` first) |
 
 ---
 

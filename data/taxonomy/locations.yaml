@@ -86,6 +86,32 @@ remote_indicators:
   - work from anywhere
   - work from home
 
+# Places outside Indonesia. A posting is dropped when its location matches one of these
+# and names no Indonesian city or "Indonesia".
+foreign_indicators:
+  - singapore
+  - malaysia
+  - kuala lumpur
+  - vietnam
+  - thailand
+  - bangkok
+  - philippines
+  - manila
+  - india
+  - bangalore
+  - bengaluru
+  - japan
+  - tokyo
+  - china
+  - hong kong
+  - australia
+  - sydney
+  - united states
+  - united kingdom
+  - london
+  - germany
+  - netherlands
+
 # Country-level labels map to location="Unknown" (still valid Indonesia postings).
 country_indicators:
   - indonesia

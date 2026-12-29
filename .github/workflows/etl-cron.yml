@@ -1,8 +1,7 @@
 name: etl
 
 on:
-  # Enable once normalization + skill extraction land (SRS §10.2–10.5).
-  # Until then a scheduled run would only fetch raw data.
+  # Uncomment after one manual `run` against production has been checked.
   # schedule:
   #   - cron: "0 0 * * 0" # Sunday 00:00 UTC = 07:00 WIB
   workflow_dispatch:
@@ -10,10 +9,12 @@ on:
       command:
         description: "ETL command"
         required: true
-        default: "fetch --source google_jobs --dry-run"
+        default: "run"
         type: choice
         options:
-          - "fetch --source google_jobs --dry-run"
+          - "run"
+          - "reextract"
+          - "run --dry-run"
           - "preflight"
           - "refresh-mvs"
           - "validate-taxonomy"
@@ -54,7 +55,7 @@ jobs:
 
       - name: Run
         env:
-          ETL_COMMAND: ${{ inputs.command || 'fetch --source google_jobs --dry-run' }}
+          ETL_COMMAND: ${{ inputs.command || 'run' }}
         # ETL_COMMAND is unquoted on purpose: it is split into CLI arguments.
         run: uv run python -m skillradar_etl $ETL_COMMAND
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections import deque
 from collections.abc import Iterable
 from typing import Any
 
@@ -55,22 +56,21 @@ class GoogleJobsAdapter:
     def fetch(self) -> Iterable[RawPosting]:
         self.searches_used = 0
         with httpx.Client(timeout=20.0, transport=self._transport) as client:
-            for query in self._queries:
-                next_page_token: str | None = None
-                while self.searches_used < self._max_searches:
-                    payload = self._search_page(client, query, next_page_token)
-                    self.searches_used += 1
-
-                    results = payload.get("jobs_results") or []
-                    for item in results:
-                        posting = self._map_posting(item)
-                        if posting is not None:
-                            yield posting
-
-                    pagination = payload.get("serpapi_pagination") or {}
-                    next_page_token = pagination.get("next_page_token")
-                    if not next_page_token or not results:
-                        break
+            # Round-robin: every query gets page 1 before any query gets page 2,
+            # so a small budget still covers all roles.
+            pending: deque[tuple[str, str | None]] = deque((q, None) for q in self._queries)
+            while pending and self.searches_used < self._max_searches:
+                query, token = pending.popleft()
+                payload = self._search_page(client, query, token)
+                self.searches_used += 1
+                results = payload.get("jobs_results") or []
+                for item in results:
+                    posting = self._map_posting(item)
+                    if posting is not None:
+                        yield posting
+                next_token = (payload.get("serpapi_pagination") or {}).get("next_page_token")
+                if next_token and results:
+                    pending.append((query, next_token))
 
     def _search_page(
         self,
@@ -90,7 +90,14 @@ class GoogleJobsAdapter:
             params["next_page_token"] = next_page_token
 
         for attempt in range(3):
-            resp = client.get(SERPAPI_SEARCH_URL, params=params)
+            try:
+                resp = client.get(SERPAPI_SEARCH_URL, params=params)
+            except httpx.TransportError as exc:
+                if attempt < 2:
+                    self._sleep(2**attempt)
+                    continue
+                # Drop the cause: it can carry the request URL (which contains api_key).
+                raise RuntimeError(f"SerpApi request failed: {type(exc).__name__}") from None
             if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
                 self._sleep(2**attempt)
                 continue
@@ -99,6 +106,8 @@ class GoogleJobsAdapter:
                 raise RuntimeError(f"SerpApi request failed with HTTP {resp.status_code}")
             data: dict[str, Any] = resp.json()
             if "error" in data:
+                if "hasn't returned any results" in str(data["error"]):
+                    return {}
                 raise RuntimeError(f"SerpApi error: {data['error']}")
             return data
 

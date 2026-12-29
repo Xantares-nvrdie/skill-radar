@@ -6,6 +6,9 @@ from typing import Any
 
 import yaml
 
+from skillradar_etl.extract import SkillExtractor
+from skillradar_etl.normalize import Rules, build_rules
+
 SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 VALID_CATEGORIES = frozenset(
     {
@@ -37,6 +40,28 @@ def load_yaml(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise TaxonomyError(f"{path.name}: expected a YAML mapping at root")
     return data
+
+
+def load_rules(taxonomy_dir: Path) -> Rules:
+    return build_rules(
+        load_yaml(taxonomy_dir / "roles.yaml"),
+        load_yaml(taxonomy_dir / "levels.yaml"),
+        load_yaml(taxonomy_dir / "work_modes.yaml"),
+        load_yaml(taxonomy_dir / "locations.yaml"),
+    )
+
+
+def load_extractor(taxonomy_dir: Path) -> SkillExtractor[str]:
+    """Slug-keyed extractor built from YAML, for dry runs and tests (no database)."""
+    skills = load_yaml(taxonomy_dir / "skills.yaml")["skills"]
+    return SkillExtractor(
+        (
+            (s["slug"], a["alias"], bool(a.get("case_sensitive", False)))
+            for s in skills
+            for a in s["aliases"]
+        ),
+        {s["slug"]: s.get("implies") or [] for s in skills},
+    )
 
 
 def load_search_queries(taxonomy_dir: Path) -> list[str]:

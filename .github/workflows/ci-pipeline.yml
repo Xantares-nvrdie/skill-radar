@@ -5,12 +5,14 @@ on:
     paths:
       - "pipeline/**"
       - "data/taxonomy/**"
+      - "apps/api/migrations/**"
       - ".github/workflows/ci-pipeline.yml"
   push:
     branches: [main]
     paths:
       - "pipeline/**"
       - "data/taxonomy/**"
+      - "apps/api/migrations/**"
       - ".github/workflows/ci-pipeline.yml"
 
 permissions:
@@ -23,6 +25,19 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
     defaults:
       run:
         working-directory: pipeline
