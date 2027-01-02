@@ -44,7 +44,7 @@ jobs:
       DATABASE_URL: postgres://skillradar_owner:postgres@localhost:5432/skillradar?sslmode=disable
       TEST_DATABASE_URL: postgres://skillradar_owner:postgres@localhost:5432/skillradar?sslmode=disable
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v6
         with:
@@ -85,7 +85,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build image
         run: docker build -t skillradar-api:ci apps/api
       - name: Image size under 20 MB
